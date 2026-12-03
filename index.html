@@ -243,13 +243,67 @@
   .eco #prestige.ok, .eco .tnode.ok::after, .eco #tdeco i, .eco .lk.flow, .eco .lvls li.next b, .eco .tnode.sel .tring .bg { animation: none !important; }
   .eco .tnode.ok::after { opacity: .7; transform: scale(1.05); }
   .eco #prestige.ok { box-shadow: 0 0 18px rgba(255,120,210,.3); }
+
+  /* ===== Letreros ===== */
+  /* placa del contador: fondo oscuro enmarcado para que se lea sobre cualquier bioma */
+  #hud { padding-top: calc(env(safe-area-inset-top) + 8px); }
+  #plaque { --h: var(--hue); position: relative; display: inline-block; padding: 6px 18px 7px; border-radius: 18px;
+    background: radial-gradient(120% 140% at 50% 0%, hsl(var(--hue) 45% 16% / .92), rgba(6,5,11,.9) 70%);
+    border: 1.5px solid hsl(var(--hue) 75% 62% / .7);
+    box-shadow: inset 0 0 0 4px rgba(0,0,0,.45), inset 0 0 0 5px hsl(var(--hue) 75% 62% / .25), inset 0 1px 12px hsl(var(--hue) 80% 50% / .2), 0 8px 22px rgba(0,0,0,.6); }
+  #plaque .frame { inset: 4px; opacity: .9; }
+  #amount { font-size: 40px; line-height: 1.05; letter-spacing: .5px; text-shadow: none; color: transparent;
+    background: linear-gradient(180deg, #fff 0%, hsl(var(--hue) 100% 90%) 40%, hsl(var(--hue) 95% 64%) 100%); -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 9px hsl(var(--hue) 100% 55% / .65)); }
+  #unit { margin-top: 0; color: hsl(var(--hue) 85% 82%); letter-spacing: 4px; }
+  #rate { margin-top: 4px; padding-top: 3px; border-top: 1px solid hsl(var(--hue) 60% 60% / .3); color: hsl(var(--hue) 35% 90%); opacity: 1; font-size: 13.5px; }
+  #biome, #spores { padding: 3px 11px 4px; border-radius: 12px; background: rgba(6,5,11,.78); border: 1px solid hsl(var(--hue) 60% 60% / .45);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.4); opacity: 1; color: #f1e6d0; }
+  #spores { color: #ffd6f0; border-color: rgba(255,140,220,.5); }
+  /* letras doradas grabadas */
+  .gold { color: transparent !important; text-shadow: none !important;
+    background: linear-gradient(180deg, #fffbe8 0%, #ffe08a 38%, #d99a2b 52%, #f7c75a 70%, #fff0b8 100%); -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 1.5px 0 #4a2600) drop-shadow(0 0 6px rgba(255,190,80,.45)); }
+  #prestige .name { font-size: 20px; letter-spacing: 1px; }
+  /* encabezados como cintas */
+  h3 span { display: inline-block; padding: 5px 26px 6px; font-size: 15px; color: #fff4da; letter-spacing: 2.5px;
+    background: linear-gradient(hsl(var(--hue) 75% 46%), hsl(var(--hue) 70% 26%));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%, 11px 50%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.35), inset 0 0 0 3px hsl(var(--hue) 80% 70% / .25);
+    text-shadow: 0 1px 0 rgba(0,0,0,.65); }
+  h3 { text-shadow: none; opacity: 1; }
+  /* nombres de tarjeta con capitular */
+  .card .name::first-letter { font-size: 1.22em; color: hsl(var(--h) 100% 78%); }
+  /* cantidad y coste como placas */
+  .own { display: inline-block; min-width: 34px; padding: 0 8px; border-radius: 9px; text-align: center; line-height: 1.25;
+    background: rgba(0,0,0,.38); border: 1px solid hsl(var(--h) 90% 65% / .45); box-shadow: inset 0 1px 0 hsl(var(--h) 100% 85% / .15); }
+  .cost { margin-top: 3px; padding: 1px 7px; border-radius: 7px; display: inline-block; background: hsl(var(--h) 60% 50% / .15); color: hsl(var(--h) 50% 90%); opacity: 1; }
+  .card.ok .cost { background: hsl(var(--h) 90% 55% / .35); color: #fff; }
+  /* avisos como cinta de pergamino */
+  #toast { background: linear-gradient(#f8ead0, #e3c993); color: #3d2610; border: 0; padding: 11px 34px 12px; font-size: 15.5px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 50%, 100% 100%, 0 100%, 15px 50%);
+    box-shadow: inset 0 0 0 3px rgba(150,100,40,.35), inset 0 0 0 5px rgba(255,250,235,.5), inset 0 -10px 18px rgba(150,100,40,.25); }
+  #toast b { color: #8a2c00; }
+  /* nombres del árbol en placas */
+  .tname { padding: 1px 8px 2px; border-radius: 8px; background: rgba(6,5,11,.75); border: 1px solid hsl(var(--h) 80% 65% / .5); text-shadow: none; }
+  /* filas de datos y ajustes como libro de cuentas, con puntos guía */
+  .row span:first-child { flex: 1; display: flex; align-items: baseline; }
+  .row span:first-child::after { content: ''; flex: 1; margin: 0 10px; border-bottom: 1.5px dotted hsl(var(--hue) 50% 70% / .35); transform: translateY(-4px); }
+  .row span:last-child { color: hsl(var(--hue) 90% 82%); font-family: var(--serif); font-size: 15px; }
+  /* pestañas: rótulos grabados */
+  .tabs button { letter-spacing: .5px; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+  .tabs button.on { text-shadow: 0 1px 0 rgba(0,0,0,.7), 0 0 8px hsl(var(--hue) 100% 60% / .6); }
+
+  #toast { top: calc(env(safe-area-inset-top) + 128px); z-index: 30; }
+  .card .right { display: flex; flex-direction: column; align-items: flex-end; }
+  .row span:first-child::after { border-bottom: 2px dotted hsl(var(--hue) 60% 72% / .55); min-width: 12px; }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="hud"><div id="cart"><span class="fl l"><svg viewBox='0 0 60 24'><path d='M58 12 C44 12 40 4 28 6 C20 7 16 14 6 12 M40 9 C38 4 34 2 30 1 M32 7 C30 12 34 18 40 20 M22 9 C20 14 22 19 26 22 M14 12 C12 8 8 6 3 6' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/><circle cx='30' cy='1.5' r='1.3' fill='currentColor'/><circle cx='40' cy='20' r='1.3' fill='currentColor'/><circle cx='26' cy='22' r='1.1' fill='currentColor'/><circle cx='3' cy='6' r='1.2' fill='currentColor'/><circle cx='4' cy='12' r='1.6' fill='currentColor'/></svg></span><div><div id="amount">0</div><div id="unit">nutrientes</div></div><span class="fl r"><svg viewBox='0 0 60 24'><path d='M58 12 C44 12 40 4 28 6 C20 7 16 14 6 12 M40 9 C38 4 34 2 30 1 M32 7 C30 12 34 18 40 20 M22 9 C20 14 22 19 26 22 M14 12 C12 8 8 6 3 6' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/><circle cx='30' cy='1.5' r='1.3' fill='currentColor'/><circle cx='40' cy='20' r='1.3' fill='currentColor'/><circle cx='26' cy='22' r='1.1' fill='currentColor'/><circle cx='3' cy='6' r='1.2' fill='currentColor'/><circle cx='4' cy='12' r='1.6' fill='currentColor'/></svg></span></div><div id="rate">toca para descomponer</div></div>
+    <div id="hud"><div id="plaque"><div class="frame"></div><div id="cart"><span class="fl l"><svg viewBox='0 0 60 24'><path d='M58 12 C44 12 40 4 28 6 C20 7 16 14 6 12 M40 9 C38 4 34 2 30 1 M32 7 C30 12 34 18 40 20 M22 9 C20 14 22 19 26 22 M14 12 C12 8 8 6 3 6' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/><circle cx='30' cy='1.5' r='1.3' fill='currentColor'/><circle cx='40' cy='20' r='1.3' fill='currentColor'/><circle cx='26' cy='22' r='1.1' fill='currentColor'/><circle cx='3' cy='6' r='1.2' fill='currentColor'/><circle cx='4' cy='12' r='1.6' fill='currentColor'/></svg></span><div><div id="amount">0</div><div id="unit">nutrientes</div></div><span class="fl r"><svg viewBox='0 0 60 24'><path d='M58 12 C44 12 40 4 28 6 C20 7 16 14 6 12 M40 9 C38 4 34 2 30 1 M32 7 C30 12 34 18 40 20 M22 9 C20 14 22 19 26 22 M14 12 C12 8 8 6 3 6' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/><circle cx='30' cy='1.5' r='1.3' fill='currentColor'/><circle cx='40' cy='20' r='1.3' fill='currentColor'/><circle cx='26' cy='22' r='1.1' fill='currentColor'/><circle cx='3' cy='6' r='1.2' fill='currentColor'/><circle cx='4' cy='12' r='1.6' fill='currentColor'/></svg></span></div><div id="rate">toca para descomponer</div></div></div>
     <div id="biome"></div><div id="spores"></div>
   </div>
   <div id="panel">
@@ -266,14 +320,14 @@
       <div id="spav"></div>
       <div id="tree"></div>
     </div>
-    <div id="t-stats" hidden><div id="stats"></div></div>
+    <div id="t-stats" hidden><h3>Cuaderno de campo</h3><div id="stats"></div></div>
     <div id="t-cfg" hidden>
       <h3>Ajustes</h3>
       <div class="row"><span>Notación de números</span><button class="opt" data-k="sci">Sufijos</button></div>
       <div class="row"><span>Efectos visuales</span><button class="opt" data-k="lowfx">Altos</button></div>
       <div class="row"><span>Números flotantes al tocar</span><button class="opt" data-k="nofloat">Sí</button></div>
       <div class="row"><span>Ahorro de batería</span><button class="opt" data-k="eco">Sí</button></div>
-      <div class="row"><span>Versión</span><span>14</span></div>
+      <div class="row"><span>Versión</span><span>15</span></div>
       <h3>Zona peligrosa</h3>
       <button class="card" id="wipe" style="--h:0; border-color: hsl(0 80% 55% / .6)"><div class="ico" data-ic="borrar"></div><div class="info"><div class="name" style="color:#ff8080">Reiniciar todo</div><div class="sub">Borra absolutamente toda la partida: nutrientes, esporas, árbol, estadísticas y ajustes. No se puede deshacer.</div></div></button>
     </div>
@@ -366,6 +420,8 @@ const ICONS = {
 };
 const ic = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true">${ICONS[k] || ICONS.estrato}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = ic(e.dataset.ic));
+document.querySelectorAll('h3').forEach(h => h.innerHTML = `<span>${h.innerHTML}</span>`);
+document.querySelector('#prestige .name').classList.add('gold');
 // esquinas ornamentales (máscaras SVG que toman el color de cada tarjeta)
 { const base = "<path d='M1.5 21 V9 C1.5 4.5 4.5 1.5 9 1.5 H21' stroke='white' stroke-width='1.5' fill='none'/><path d='M5 21 V11 C5 7.5 7.5 5 11 5 H21' stroke='white' stroke-width='.8' fill='none'/><path d='M8.5 8.5 C10 6 13 6 14 8 C12 8 10 9.5 8.5 8.5Z M8.5 8.5 C6 10 6 13 8 14 C8 12 9.5 10 8.5 8.5Z' fill='white'/><circle cx='17' cy='9' r='1' fill='white'/><circle cx='9' cy='17' r='1' fill='white'/>";
   const T = { tl: '', tr: "transform='translate(22 0) scale(-1 1)'", bl: "transform='translate(0 22) scale(1 -1)'", br: "transform='translate(22 22) scale(-1 -1)'" };
@@ -880,7 +936,7 @@ function buyNode(t) {
 }
 $('tbuy').onclick = () => buyNode(TREE.find(t => t.id === tSel));
 function treeUI() {
-  $('spav').innerHTML = `<b>${ic('spora', 'big')}${fmt(S.spores)}</b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} por las ${fmt(S.sporesTot)} ganadas</small>`;
+  $('spav').innerHTML = `<b>${ic('spora', 'big')}<span class="gold">${fmt(S.spores)}</span></b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} por las ${fmt(S.sporesTot)} ganadas</small>`;
   // hifas que conectan los nodos
   let paths = '';
   TREE.forEach(t => {
