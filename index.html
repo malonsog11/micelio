@@ -122,6 +122,50 @@
   #prestige { background: var(--grain), linear-gradient(160deg, #3a1a3a, #170a18); border-color: rgba(255,150,220,.35); }
   #prestige.ok { animation: glow 2.4s ease-in-out infinite; }
   @keyframes glow { 50% { box-shadow: 0 0 22px rgba(255,120,210,.35), inset 0 0 14px rgba(255,120,210,.2); } }
+
+  /* ---- Más color y más detalle ---- */
+  #panel { background: var(--grain), radial-gradient(130% 55% at 50% 0%, hsl(var(--hue) 55% 18%) 0%, hsl(calc(var(--hue) + 40) 40% 9%) 60%, #0a0710 100%); border-top: 2px solid hsl(var(--hue) 70% 55% / .6); }
+  .card { background: var(--grain), linear-gradient(150deg, hsl(var(--h) 65% 26% / .95), hsl(calc(var(--h) + 25) 55% 12% / .97)); border: 1.5px solid hsl(var(--h) 85% 60% / .55);
+    box-shadow: inset 0 1px 0 hsl(var(--h) 100% 85% / .15), inset 0 -10px 20px rgba(0,0,0,.25), 0 3px 8px rgba(0,0,0,.4); }
+  .card.ok { border-color: hsl(var(--h) 100% 65%); box-shadow: 0 0 16px hsl(var(--h) 100% 55% / .35), inset 0 0 18px hsl(var(--h) 100% 55% / .18); }
+  .card.no { opacity: .7; filter: saturate(.55); }
+  .card .fill { background: linear-gradient(90deg, hsl(var(--h) 100% 60% / .1), hsl(var(--h) 100% 65% / .28)); }
+  .card .name { color: hsl(var(--h) 70% 92%); text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+  .card .sub { color: hsl(var(--h) 40% 80%); opacity: .8; }
+  .own { color: hsl(var(--h) 100% 74%); text-shadow: 0 0 10px hsl(var(--h) 100% 55% / .5); }
+  .card .art { opacity: .12; color: hsl(var(--h) 100% 75%); }
+  .card.ok .art { opacity: .2; }
+  .frame { position: absolute; inset: 3px; pointer-events: none; background: hsl(var(--h) 95% 75%); opacity: .8;
+    -webkit-mask: var(--ctl) top left / 22px 22px no-repeat, var(--ctr) top right / 22px 22px no-repeat, var(--cbl) bottom left / 22px 22px no-repeat, var(--cbr) bottom right / 22px 22px no-repeat, var(--cmid) top center / 40px 8px no-repeat, var(--cmid) bottom center / 40px 8px no-repeat;
+            mask: var(--ctl) top left / 22px 22px no-repeat, var(--ctr) top right / 22px 22px no-repeat, var(--cbl) bottom left / 22px 22px no-repeat, var(--cbr) bottom right / 22px 22px no-repeat, var(--cmid) top center / 40px 8px no-repeat, var(--cmid) bottom center / 40px 8px no-repeat; }
+  .card::after { border-color: hsl(var(--h) 90% 70% / .22); inset: 6px; border-radius: 7px; }
+  .ico { color: hsl(var(--h) 100% 82%); background: radial-gradient(circle at 38% 32%, hsl(var(--h) 85% 48%), hsl(var(--h) 75% 18%) 70%, hsl(var(--h) 70% 10%));
+    box-shadow: 0 0 0 2px hsl(var(--h) 30% 8%), 0 0 0 3.5px hsl(var(--h) 90% 65% / .8), 0 0 0 5px hsl(var(--h) 30% 8%), 0 0 0 6px hsl(var(--h) 90% 65% / .35), 0 0 14px hsl(var(--h) 100% 55% / .45), inset 0 -4px 8px rgba(0,0,0,.4), inset 0 2px 4px hsl(var(--h) 100% 85% / .35); }
+  .ico::after { border: 1px dashed hsl(var(--h) 100% 85% / .45); }
+  .tabs { border: 1.5px solid hsl(var(--hue) 70% 60% / .4); box-shadow: inset 0 0 0 3px rgba(0,0,0,.3), inset 0 0 0 4px hsl(var(--hue) 70% 60% / .15); }
+  .tabs button { color: hsl(var(--hue) 40% 85%); }
+  .tabs button.on { background: linear-gradient(hsl(var(--hue) 80% 50% / .35), hsl(var(--hue) 80% 40% / .15)); box-shadow: inset 0 0 0 1px hsl(var(--hue) 90% 70% / .6), 0 0 12px hsl(var(--hue) 100% 55% / .3); color: #fff; }
+  .bar button { border: 1.5px solid hsl(var(--hue) 60% 60% / .3); }
+  .bar button.on { background: linear-gradient(hsl(var(--hue) 90% 55% / .35), hsl(var(--hue) 90% 45% / .12)); border-color: hsl(var(--hue) 100% 65%); color: #fff; box-shadow: 0 0 10px hsl(var(--hue) 100% 55% / .35); }
+  h3 { color: hsl(var(--hue) 80% 78%); opacity: 1; text-shadow: 0 0 10px hsl(var(--hue) 100% 50% / .4); }
+  #amount { color: #fff; text-shadow: 0 0 18px hsl(var(--hue) 100% 55% / .9), 0 0 40px hsl(var(--hue) 100% 50% / .5), 0 2px 0 rgba(0,0,0,.5); }
+  #unit { color: hsl(var(--hue) 90% 80%); opacity: .9; }
+  #cart .fl { color: hsl(var(--hue) 100% 72%); filter: drop-shadow(0 0 4px hsl(var(--hue) 100% 55% / .7)); }
+  #prestige { background: var(--grain), linear-gradient(150deg, #7a2a8a, #3a1050 60%, #1d0828); border-color: #ff8ae0; }
+  #prestige .name { color: #ffe0f6; }
+  /* animaciones de compra */
+  .card.flash { animation: bump .38s ease-out; }
+  @keyframes bump { 35% { transform: scale(1.035); filter: brightness(1.35); } }
+  .sweep { position: absolute; top: 0; bottom: 0; left: -45%; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent, hsl(var(--h) 100% 85% / .45), transparent); animation: sweep .6s ease-out forwards; }
+  @keyframes sweep { to { left: 110%; } }
+  .pop { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; color: hsl(var(--h) 100% 88%); pointer-events: none; z-index: 2;
+    filter: drop-shadow(0 0 6px hsl(var(--h) 100% 60%)); animation: pop .95s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .pop .ic { width: 100%; height: 100%; stroke-width: 1.8; }
+  @keyframes pop { 0% { transform: scale(0) translateY(6px); opacity: 1; } 35% { transform: scale(1.35) translateY(-4px); opacity: 1; } 100% { transform: scale(1) translateY(-14px); opacity: 0; } }
+  .card .right { margin-right: 8px; } .card .ico { margin-left: 4px; }
+  .spark { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; pointer-events: none; z-index: 2; background: hsl(var(--sh) 100% 78%);
+    box-shadow: 0 0 6px hsl(var(--sh) 100% 60%); animation: spark .75s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -243,6 +287,13 @@ const ICONS = {
 };
 const ic = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true">${ICONS[k] || ICONS.estrato}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = ic(e.dataset.ic));
+// esquinas ornamentales (máscaras SVG que toman el color de cada tarjeta)
+{ const base = "<path d='M1.5 21 V9 C1.5 4.5 4.5 1.5 9 1.5 H21' stroke='white' stroke-width='1.5' fill='none'/><path d='M5 21 V11 C5 7.5 7.5 5 11 5 H21' stroke='white' stroke-width='.8' fill='none'/><path d='M8.5 8.5 C10 6 13 6 14 8 C12 8 10 9.5 8.5 8.5Z M8.5 8.5 C6 10 6 13 8 14 C8 12 9.5 10 8.5 8.5Z' fill='white'/><circle cx='17' cy='9' r='1' fill='white'/><circle cx='9' cy='17' r='1' fill='white'/>";
+  const T = { tl: '', tr: "transform='translate(22 0) scale(-1 1)'", bl: "transform='translate(0 22) scale(1 -1)'", br: "transform='translate(22 22) scale(-1 -1)'" };
+  for (const k in T) document.documentElement.style.setProperty('--c' + k, `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><g ${T[k]}>${base}</g></svg>`)}")`);
+  document.documentElement.style.setProperty('--cmid', `url("data:image/svg+xml;utf8,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'><path d='M0 4 H14 M26 4 H40' stroke='white' stroke-width='.8'/><path d='M20 .5 L23.5 4 L20 7.5 L16.5 4Z' fill='white'/></svg>")}")`);
+  document.querySelectorAll('#prestige, #wipe').forEach(b => b.insertAdjacentHTML('beforeend', '<div class="frame"></div>')); }
+
 // textura de papel (grano) generada una vez
 { const c = document.createElement('canvas'); c.width = c.height = 140; const g = c.getContext('2d'), d = g.createImageData(140, 140);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 22; }
@@ -305,7 +356,7 @@ let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
 function resize() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, W * DPR); cv.height = Math.max(1, H * DPR); }
 addEventListener('resize', resize); resize();
 
-let segs, tips, shrooms, pulses = [], parts = [], ripples = [], floats = [], maxR, cam = 1;
+let waves = [], segs, tips, shrooms, pulses = [], parts = [], ripples = [], floats = [], maxR, cam = 1;
 const MAXSEG = 2600;
 function resetNet() {
   segs = []; tips = []; shrooms = []; maxR = 20;
@@ -451,6 +502,10 @@ function buildBg() {
   GY = H * .2; const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR; const g = c.getContext('2d'); g.scale(DPR, DPR);
   g.fillStyle = '#07060c'; g.fillRect(0, 0, W, H); const R = rng(S.biome * 977 + 13);
   BIOME_ART[S.biome % BIOME_ART.length](g, R);
+  const TINT = [28, 95, 42, 190, 150, 130, 205, 32, 185, 235, 12, 285][S.biome % 12];
+  g.globalCompositeOperation = 'overlay'; g.fillStyle = `hsla(${TINT},95%,55%,.55)`; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'screen'; g.fillStyle = `hsla(${TINT},85%,35%,.16)`; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
   // viñeta + sombra arriba (legibilidad de la cifra) y abajo (unión con el panel)
   const v = g.createRadialGradient(W / 2, H * .56, Math.min(W, H) * .2, W / 2, H * .56, Math.max(W, H) * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.3)');
   g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -624,7 +679,7 @@ function draw(now, dt) {
     const [t, b] = key.split('_'), h = gHue(+t), arr = groups[key], wf = [2.6, 1.6, 1][b] / cam ** .3;
     cx.beginPath(); for (const s of arr) { cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); }
     if (!S.cfg.lowfx) { cx.strokeStyle = `hsla(${h},90%,55%,.10)`; cx.lineWidth = 4.5 * wf; cx.stroke(); }
-    cx.strokeStyle = `hsla(${h},${b == 0 ? 55 : 85}%,${b == 0 ? 78 : 70}%,${b == 0 ? .7 : .55})`; cx.lineWidth = 1.1 * wf; cx.stroke();
+    cx.strokeStyle = `hsla(${h},100%,${b == 0 ? 76 : 66}%,${b == 0 ? .85 : .7})`; cx.lineWidth = 1.1 * wf; cx.stroke();
     if (b == 0) { cx.strokeStyle = `hsla(${h},100%,92%,.35)`; cx.lineWidth = .5; cx.stroke(); } // brillo interior del cordón
   }
   // segmentos recién nacidos brillan
@@ -651,6 +706,10 @@ function draw(now, dt) {
   const cg = cx.createRadialGradient(0, 0, 0, 0, 0, pr * 3);
   cg.addColorStop(0, `hsla(${S.hueBase},100%,90%,.9)`); cg.addColorStop(1, `hsla(${S.hueBase},100%,50%,0)`);
   cx.fillStyle = cg; cx.beginPath(); cx.arc(0, 0, pr * 3, 0, 6.28); cx.fill();
+  // ondas de compra: anillos de luz que salen del núcleo
+  for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.r += dt * 260 / cam; w.a -= dt * 1.1; if (w.a <= 0) { waves.splice(i, 1); continue; }
+    cx.strokeStyle = `hsla(${w.h},100%,72%,${w.a * .8})`; cx.lineWidth = 3 * w.a / cam; cx.beginPath(); cx.arc(0, 0, w.r, 0, 6.28); cx.stroke();
+    cx.strokeStyle = `hsla(${w.h},100%,90%,${w.a * .5})`; cx.lineWidth = 1 / cam; cx.beginPath(); cx.arc(0, 0, w.r * .92, 0, 6.28); cx.stroke(); }
   cx.globalCompositeOperation = 'source-over';
   // setas
   for (const m of shrooms) {
@@ -682,7 +741,7 @@ document.querySelectorAll('.bar:not(.auto) button').forEach(b => b.onclick = () 
 let tt; function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
 
 function card(el, h, icon) { el.className = 'card'; el.style.setProperty('--h', h);
-  el.innerHTML = `<div class="fill"></div><div class="art">${ic(icon)}</div><div class="ico">${ic(icon)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
+  el.innerHTML = `<div class="fill"></div><div class="art">${ic(icon)}</div><div class="frame"></div><div class="ico">${ic(icon)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
 let tab = 'red';
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); tab = b.dataset.t;
@@ -803,8 +862,23 @@ function genEl(k) {
   };
   $('gens').appendChild(b); return genEls[k] = b;
 }
-function burst(b) { const r = b.getBoundingClientRect(), s = $('stage').getBoundingClientRect();
-  for (let i = 0; i < 10; i++) parts.push({ x: W / 2 + (Math.random() - .5) * 40, y: H - 10, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, l: 1, h: (S.hueBase + Math.random() * 80) % 360 }); }
+function burst(b) {
+  const now = performance.now(); if (b._fx && now - b._fx < 220) return; b._fx = now; // sin saturar con la compra automática
+  const h = parseFloat(b.style.getPropertyValue('--h')) || S.hueBase;
+  b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+  const sw = document.createElement('div'); sw.className = 'sweep'; b.appendChild(sw); setTimeout(() => sw.remove(), 650);
+  const ico = b.querySelector('.ico');
+  if (ico) {
+    const pop = document.createElement('div'); pop.className = 'pop'; pop.innerHTML = ic(pick(Math.random, ['seta', 'spora', 'hito'])); ico.appendChild(pop); setTimeout(() => pop.remove(), 950);
+    const cxp = ico.offsetLeft + ico.offsetWidth / 2, cyp = ico.offsetTop + ico.offsetHeight / 2;
+    for (let i = 0; i < 12; i++) { const sp = document.createElement('i'), a = Math.random() * 6.28, d = 20 + Math.random() * 40;
+      sp.className = 'spark'; sp.style.cssText = `left:${cxp}px;top:${cyp}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d * .6}px;--sh:${(h + Math.random() * 60 - 30 + 360) % 360}`;
+      b.appendChild(sp); setTimeout(() => sp.remove(), 750); }
+  }
+  waves.push({ r: 0, a: 1, h });
+  for (let i = 0; i < 6 && segs.length; i++) pulses.push({ i: segs.length - 1 - ((Math.random() * Math.min(segs.length, 300)) | 0), f: 0, h, big: true });
+  for (let i = 0; i < 10; i++) parts.push({ x: W / 2 + (Math.random() - .5) * 40, y: H - 10, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, l: 1, h: (h + Math.random() * 60) % 360 });
+}
 
 $('prestige').onclick = () => {
   const p = pending(); if (p === NEG) return;
