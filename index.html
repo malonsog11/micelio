@@ -166,6 +166,64 @@
   .spark { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; pointer-events: none; z-index: 2; background: hsl(var(--sh) 100% 78%);
     box-shadow: 0 0 6px hsl(var(--sh) 100% 60%); animation: spark .75s ease-out forwards; }
   @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+  /* ---- Árbol de esporas ---- */
+  #spav { padding: 6px 0 2px; }
+  #spav small { display: block; font-family: var(--serif); font-style: italic; }
+  #tmap { position: relative; height: 420px; margin: 6px 0 12px; border-radius: 18px; overflow: hidden;
+    background: var(--grain), radial-gradient(70% 45% at 50% 92%, hsl(140 70% 30% / .45), transparent 70%), radial-gradient(90% 70% at 50% 40%, hsl(280 60% 22% / .7), hsl(250 50% 9%) 75%);
+    border: 1.5px solid hsl(300 70% 65% / .45); box-shadow: inset 0 0 0 4px rgba(0,0,0,.3), inset 0 0 0 5px hsl(300 70% 65% / .18), inset 0 0 40px rgba(0,0,0,.5); }
+  .tname { position: absolute; top: 66px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: italic 11.5px var(--serif); color: hsl(var(--h) 80% 85%); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  .tnode.locked .tname { color: rgba(255,255,255,.6); }
+  #tmap::before { content: ''; position: absolute; left: 50%; top: 82%; width: 560px; height: 560px; margin: -280px; border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 58px, hsl(300 80% 75% / .07) 58px 59px); pointer-events: none; }
+  #tmap::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(transparent, hsl(30 50% 15% / .8)); }
+  #tdeco i { position: absolute; width: calc(3px * var(--s)); height: calc(3px * var(--s)); border-radius: 50%; background: hsl(300 100% 85%); box-shadow: 0 0 6px hsl(300 100% 70%);
+    opacity: .5; animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px); opacity: .15; } }
+  #tlinks { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lk { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .lk.shut { stroke: rgba(255,255,255,.14); stroke-width: 1.5; stroke-dasharray: 2 5; }
+  .lk.open { stroke: hsl(var(--h) 80% 70% / .55); stroke-width: 2.5; stroke-dasharray: 6 5; }
+  .lk.own { stroke: hsl(var(--h) 100% 65%); stroke-width: 4; filter: drop-shadow(0 0 4px hsl(var(--h) 100% 60%)); }
+  .lk.flow { stroke: hsl(var(--h) 100% 92%); stroke-width: 2; stroke-dasharray: 2 14; animation: flow 1.6s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -32; } }
+  .tnode { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0; border-radius: 50%; border: 0; z-index: 2;
+    background: radial-gradient(circle at 38% 32%, hsl(var(--h) 85% 50%), hsl(var(--h) 75% 20%) 68%, hsl(var(--h) 70% 10%));
+    box-shadow: 0 0 0 2px hsl(var(--h) 30% 8%), 0 4px 10px rgba(0,0,0,.5), inset 0 -5px 10px rgba(0,0,0,.4), inset 0 3px 5px hsl(var(--h) 100% 85% / .4);
+    color: hsl(var(--h) 100% 90%); transition: transform .15s; }
+  .tnode:active { transform: scale(.92); }
+  .tnode .tm { position: absolute; inset: 13px; }
+  .tnode .tm .ic { width: 100%; height: 100%; stroke-width: 1.7; }
+  .tring { position: absolute; inset: -6px; width: 70px; height: 70px; transform: rotate(-90deg); }
+  .tring circle { fill: none; stroke-width: 3; }
+  .tring .bg { stroke: hsl(var(--h) 60% 50% / .25); }
+  .tring .pr { stroke: hsl(var(--h) 100% 72%); stroke-linecap: round; transition: stroke-dasharray .4s; filter: drop-shadow(0 0 3px hsl(var(--h) 100% 60%)); }
+  .tlv { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font: 700 13px/22px var(--serif);
+    background: hsl(var(--h) 90% 60%); color: hsl(var(--h) 60% 10%); box-shadow: 0 0 0 2px hsl(var(--h) 30% 8%); }
+  .tlv:empty { display: none; }
+  .tlock { position: absolute; inset: 18px; display: none; color: rgba(255,255,255,.7); }
+  .tlock .ic { width: 100%; height: 100%; stroke-width: 2; }
+  .tnode.locked { filter: grayscale(.9) brightness(.55); }
+  .tnode.locked .tm { opacity: .25; } .tnode.locked .tlock { display: block; }
+  .tnode.own { box-shadow: 0 0 0 2px hsl(var(--h) 30% 8%), 0 0 18px hsl(var(--h) 100% 55% / .7), inset 0 -5px 10px rgba(0,0,0,.4), inset 0 3px 5px hsl(var(--h) 100% 85% / .4); }
+  .tnode.ok::after { content: ''; position: absolute; inset: -11px; border-radius: 50%; border: 2px solid hsl(var(--h) 100% 72%); animation: ping 1.6s ease-out infinite; }
+  @keyframes ping { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+  .tnode.sel .tring .bg { stroke: #fff; stroke-dasharray: 3 4; animation: spin 8s linear infinite; transform-origin: 32px 32px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tnode.maxed .tlv { background: linear-gradient(#ffe9a8, #e0a84a); color: #3a2400; }
+  .tnode.flash { animation: bump .45s ease-out; }
+  #tdetail { align-items: center; padding: 14px 14px; }
+  #tdetail .ico { width: 54px; height: 54px; flex-basis: 54px; }
+  #tdetail .ico .ic { width: 34px; height: 34px; }
+  #tdetail .name { font-size: 19px; }
+  #tdetail .lvl { font-family: var(--serif); font-style: italic; font-size: 13px; margin-top: 3px; color: hsl(var(--h) 90% 78%); }
+  #tbuy { position: relative; z-index: 1; flex: 0 0 auto; min-width: 92px; padding: 9px 12px; border-radius: 14px; border: 1.5px solid hsl(var(--h) 100% 70%);
+    background: linear-gradient(hsl(var(--h) 90% 55%), hsl(var(--h) 85% 38%)); color: #fff; font-family: var(--serif); font-weight: 700; font-size: 15px;
+    box-shadow: 0 0 14px hsl(var(--h) 100% 55% / .5), inset 0 1px 0 rgba(255,255,255,.35); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  #tbuy small { font-weight: 400; font-style: italic; font-size: 12px; opacity: .9; }
+  #tbuy:disabled { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.55); box-shadow: none; }
+  #tbuy:not(:disabled):active { transform: scale(.95); }
 </style>
 </head>
 <body>
@@ -747,29 +805,59 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); tab = b.dataset.t;
   ['red', 'arbol', 'stats', 'cfg'].forEach(t => $('t-' + t).hidden = t !== tab); ui();
 });
-const treeEls = TREE.map(t => {
-  const b = card(document.createElement('button'), 0, t.i); b.classList.add('node'); b.setAttribute('style', `--d:${t.dep}`); b.querySelector('.ms').remove();
-  b.onclick = () => {
-    if (t.req && !T(t.req)) return toast(`Necesitas <b>${TREE.find(x => x.id === t.req).n}</b>`);
-    if (t.max && T(t.id) >= t.max) return;
-    const c = treeCost(t); if (S.spores < c - 1e-9) return;
-    S.spores = lsub(S.spores, Math.min(c, S.spores)); S.tree[t.id] = T(t.id) + 1;
-    toast(`${t.i} <b>${t.n}</b> nivel ${T(t.id)}`); burst(b); for (let i = 0; i < 3; i++) sprout(0); save();
-  };
-  $('tree').appendChild(b); return b;
+// ====== Árbol de esporas: mapa ilustrado ======
+// posición de cada nodo en el mapa (x %, y %), crece de abajo (raíz) hacia arriba
+const TPOS = { raiz: [50, 82], toque: [18, 58], auto: [50, 54], hito: [82, 58], here: [18, 33], veloz: [62, 30], pared: [82, 10], sueno: [32, 10] };
+const THUE = { raiz: 140, toque: 320, here: 35, sueno: 230, auto: 190, hito: 15, veloz: 170, pared: 275 };
+let tSel = 'raiz';
+$('tree').innerHTML = `<div id="tmap"><svg id="tlinks" preserveAspectRatio="none" viewBox="0 0 100 100"></svg><div id="tdeco"></div></div><div id="tdetail" class="card"><div class="fill"></div><div class="art"></div><div class="frame"></div><div class="ico"></div><div class="info"><div class="name"></div><div class="sub"></div><div class="lvl"></div></div><button id="tbuy"></button></div>`;
+{ // decoración: anillos y esporas flotando en el fondo del mapa
+  let d = ''; for (let i = 0; i < 26; i++) d += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 6}s;--s:${.5 + Math.random()}"></i>`;
+  $('tdeco').innerHTML = d;
+}
+const tNodes = {};
+TREE.forEach(t => {
+  const b = document.createElement('button'), [x, y] = TPOS[t.id];
+  b.className = 'tnode'; b.style.cssText = `left:${x}%;top:${y}%;--h:${THUE[t.id]}`;
+  b.innerHTML = `<svg class="tring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="29"/><circle class="pr" cx="32" cy="32" r="29" pathLength="100"/></svg><span class="tm">${ic(t.i)}</span><span class="tlv"></span><span class="tlock">${ic('lock')}</span><span class="tname">${t.n}</span>`;
+  b.onclick = () => { tSel = t.id; treeUI(); };
+  $('tmap').appendChild(b); tNodes[t.id] = b;
 });
+function buyNode(t) {
+  if (t.req && !T(t.req)) return toast(`Necesitas <b>${TREE.find(x => x.id === t.req).n}</b>`);
+  if (t.max && T(t.id) >= t.max) return;
+  const c = treeCost(t); if (S.spores < c - 1e-9) return;
+  S.spores = lsub(S.spores, Math.min(c, S.spores)); S.tree[t.id] = T(t.id) + 1;
+  toast(`<b>${t.n}</b><br>nivel ${T(t.id)}`); burst($('tdetail'));
+  const n = tNodes[t.id]; n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash');
+  for (let i = 0; i < 3; i++) sprout(0); save(); treeUI();
+}
+$('tbuy').onclick = () => buyNode(TREE.find(t => t.id === tSel));
 function treeUI() {
-  $('spav').innerHTML = `<b>${ic('spora', 'big')}${fmt(S.spores)}</b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} (por las ${fmt(S.sporesTot)} ganadas en total)</small>`;
-  TREE.forEach((t, i) => {
-    const b = treeEls[i], lv = T(t.id), c = treeCost(t), locked = t.req && !T(t.req), maxed = t.max && lv >= t.max, ok = !locked && !maxed && S.spores >= c - 1e-9;
-    b.style.setProperty('--h', (300 + i * 23) % 360);
-    b.querySelector('.name').innerHTML = locked ? ic('lock', 's') + t.n : t.n;
-    b.querySelector('.sub').textContent = t.d;
-    b.querySelector('.own').textContent = lv + (t.max ? '/' + t.max : '');
-    b.querySelector('.cost').textContent = maxed ? 'máximo' : fmt(c) + (c === 0 ? ' espora' : ' esporas');
-    b.classList.toggle('ok', ok); b.classList.toggle('no', !ok);
-    b.querySelector('.fill').style.width = locked || maxed ? '0' : Math.min(100, 10 ** (S.spores - c) * 100) + '%';
+  $('spav').innerHTML = `<b>${ic('spora', 'big')}${fmt(S.spores)}</b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} por las ${fmt(S.sporesTot)} ganadas</small>`;
+  // hifas que conectan los nodos
+  let paths = '';
+  TREE.forEach(t => {
+    if (!t.req) return; const [x1, y1] = TPOS[t.req], [x2, y2] = TPOS[t.id], my = (y1 + y2) / 2;
+    const st = T(t.id) ? 'own' : T(t.req) ? 'open' : 'shut', d = `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`;
+    paths += `<path class="lk ${st}" style="--h:${THUE[t.id]}" d="${d}"/>` + (st === 'own' ? `<path class="lk flow" style="--h:${THUE[t.id]}" d="${d}"/>` : '');
   });
+  $('tlinks').innerHTML = paths;
+  TREE.forEach(t => {
+    const b = tNodes[t.id], lv = T(t.id), c = treeCost(t), locked = t.req && !T(t.req), maxed = t.max && lv >= t.max, ok = !locked && !maxed && S.spores >= c - 1e-9;
+    b.classList.toggle('own', lv > 0); b.classList.toggle('ok', ok); b.classList.toggle('locked', !!locked); b.classList.toggle('sel', t.id === tSel); b.classList.toggle('maxed', !!maxed);
+    b.querySelector('.tlv').textContent = lv ? lv : '';
+    b.querySelector('.pr').style.strokeDasharray = `${t.max ? lv / t.max * 100 : lv ? 100 : 0} 100`;
+  });
+  const t = TREE.find(x => x.id === tSel), d = $('tdetail'), lv = T(t.id), c = treeCost(t), locked = t.req && !T(t.req), maxed = t.max && lv >= t.max, ok = !locked && !maxed && S.spores >= c - 1e-9;
+  d.style.setProperty('--h', THUE[t.id]);
+  if (d._id !== t.id) { d._id = t.id; d.querySelector('.ico').innerHTML = ic(t.i); d.querySelector('.art').innerHTML = ic(t.i); }
+  d.querySelector('.name').innerHTML = (locked ? ic('lock', 's') : '') + t.n;
+  d.querySelector('.sub').textContent = t.d;
+  d.querySelector('.lvl').textContent = locked ? `Requiere ${TREE.find(x => x.id === t.req).n}` : `Nivel ${lv}${t.max ? ' de ' + t.max : ''}`;
+  const btn = $('tbuy'); btn.disabled = !ok;
+  btn.innerHTML = maxed ? 'Completo' : locked ? ic('lock', 's') + 'Bloqueado' : `<span>${lv ? 'Mejorar' : 'Aprender'}</span><small>${ic('spora', 's')}${fmt(c)}</small>`;
+  d.classList.toggle('ok', ok);
 }
 const dur = s => { s = Math.floor(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
