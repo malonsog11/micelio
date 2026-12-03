@@ -172,7 +172,7 @@ const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0
 let S = Object.assign(fresh(), JSON.parse(localStorage.getItem('micelio') || 'null') || {});
 S.st = Object.assign(fresh().st, S.st);
 S.cfg = Object.assign(fresh().cfg, S.cfg);
-const fixNeg = o => Object.keys(o).forEach(k => { if (o[k] === null && k !== 'fastest') o[k] = NEG; });
+const fixNeg = o => Object.keys(o).forEach(k => { if ((o[k] === null || Number.isNaN(o[k])) && k !== 'fastest') o[k] = NEG; });
 fixNeg(S); fixNeg(S.st);
 if (S.sporesTot === NEG && S.spores > NEG) S.sporesTot = S.spores; // partidas antiguas
 const T = id => S.tree[id] || 0;
@@ -271,7 +271,7 @@ const pending = () => { const l = (S.tot - 7) / 2; return l < 0 ? NEG : l + T('v
 // ====== Canvas: la red de micelio ======
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
-function resize() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; }
+function resize() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, W * DPR); cv.height = Math.max(1, H * DPR); }
 addEventListener('resize', resize); resize();
 
 let segs, tips, shrooms, pulses = [], parts = [], ripples = [], floats = [], maxR, cam = 1;
@@ -428,8 +428,9 @@ function buildBg() {
   bgC = c; amb = [];
 }
 function drawBg(dt) {
+  if (!(W > 0 && H > 0)) return;
   const key = S.biome + ':' + W + ':' + H; if (key !== bgKey) { bgKey = key; buildBg(); }
-  cx.drawImage(bgC, 0, 0, W, H);
+  if (bgC && bgC.width) cx.drawImage(bgC, 0, 0, W, H);
   const type = AMBIENT[S.biome % AMBIENT.length], cap = S.cfg.lowfx ? 8 : 30;
   if (amb.length < cap && Math.random() < dt * (type === 'dust' || type === 'twinkle' ? 6 : 2.5)) {
     const p = { t: type, x: Math.random() * W, y: 0, l: 1, ph: Math.random() * 6, r: Math.random() * 6 };
@@ -739,14 +740,16 @@ function ui() {
 // ====== Bucle ======
 let last = performance.now(), uiAcc = 0, saveAcc = 0;
 function loop(now) {
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;
+  if (Number.isNaN(S.n)) S.n = NEG; if (Number.isNaN(S.tot)) S.tot = NEG;
   const r = totalRate(); if (r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); }
   S.st.time += dt; if (r > S.st.best) S.st.best = r;
   autoBuy(dt);
-  draw(now, dt);
-  if ((uiAcc += dt) > .1) { uiAcc = 0; ui(); }
+  requestAnimationFrame(loop); // primero, para que un error nunca congele el juego
+  if (cv.clientWidth !== W || cv.clientHeight !== H) resize(); // iOS puede cambiar el tamaño al abrir la app
+  try { draw(now, dt); } catch (e) { console.error(e); }
+  if ((uiAcc += dt) > .1) { uiAcc = 0; try { ui(); } catch (e) { console.error(e); } }
   if ((saveAcc += dt) > 5) { saveAcc = 0; save(); }
-  requestAnimationFrame(loop);
 }
 // regenerar la red al cargar según lo que ya tienes
 S.gens.forEach((n, k) => { if (n) for (let i = 0; i < 3; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); });
