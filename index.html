@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Micelio">
+<meta name="theme-color" content="#07060c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Micelio</title>
+<style>
+  :root { --hue: 160; --acc: hsl(var(--hue) 90% 65%); --bg: #07060c; --card: rgba(255,255,255,.05); --line: rgba(255,255,255,.09); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: #ece8f4; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #stage { position: relative; flex: 0 0 48%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 10px) 16px 0; text-align: center; pointer-events: none; }
+  #amount { font-size: 34px; font-weight: 800; letter-spacing: -.5px; text-shadow: 0 0 18px hsl(var(--hue) 90% 50% / .6); font-variant-numeric: tabular-nums; }
+  #rate { font-size: 13px; opacity: .7; margin-top: 2px; }
+  #biome { position: absolute; bottom: 8px; left: 12px; font-size: 11px; opacity: .55; pointer-events: none; }
+  #spores { position: absolute; bottom: 8px; right: 12px; font-size: 11px; opacity: .75; pointer-events: none; color: #ffc6e6; }
+  #panel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px calc(env(safe-area-inset-bottom) + 16px);
+    background: linear-gradient(#0c0a14, #07060c); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; }
+  .bar { display: flex; gap: 6px; margin-bottom: 10px; }
+  .bar button { flex: 1; }
+  button { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px; }
+  button.on { border-color: var(--acc); color: var(--acc); }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; opacity: .45; margin: 14px 4px 6px; font-weight: 600; }
+  .card { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 7px; overflow: hidden; transition: transform .08s; }
+  .card:active { transform: scale(.97); }
+  .card .fill { position: absolute; inset: 0; width: 0; background: hsl(var(--h) 80% 55% / .12); transition: width .2s; pointer-events: none; }
+  .card.ok { border-color: hsl(var(--h) 80% 60% / .6); box-shadow: 0 0 14px hsl(var(--h) 80% 50% / .15) inset; }
+  .card.no { opacity: .55; }
+  .ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px;
+    background: radial-gradient(circle, hsl(var(--h) 80% 55% / .45), transparent 70%); position: relative; }
+  .info { flex: 1; min-width: 0; position: relative; }
+  .name { font-weight: 700; font-size: 15px; }
+  .sub { font-size: 12px; opacity: .6; margin-top: 1px; }
+  .right { text-align: right; position: relative; }
+  .own { font-size: 20px; font-weight: 800; color: hsl(var(--h) 85% 70%); font-variant-numeric: tabular-nums; }
+  .cost { font-size: 12px; opacity: .8; }
+  .ms { height: 3px; background: rgba(255,255,255,.08); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+  .ms i { display: block; height: 100%; background: hsl(var(--h) 85% 65%); }
+  #prestige { --h: 320; margin-top: 12px; }
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 80px); transform: translate(-50%, -20px); opacity: 0;
+    background: rgba(20,16,32,.92); border: 1px solid var(--acc); padding: 10px 16px; border-radius: 14px; font-size: 14px;
+    transition: all .35s; pointer-events: none; z-index: 9; text-align: center; max-width: 85%; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .locked .name { letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud"><div id="amount">0</div><div id="rate">toca para descomponer 🍂</div></div>
+    <div id="biome"></div><div id="spores"></div>
+  </div>
+  <div id="panel">
+    <div class="bar"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="max">MÁX</button></div>
+    <h3>Mejoras</h3><div id="ups"></div>
+    <h3>Red fúngica</h3><div id="gens"></div>
+    <button class="card" id="prestige"><div class="fill"></div><div class="ico">✨</div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+// ====== Números infinitos: todo se guarda como log10 ======
+const L = Math.log10, NEG = -Infinity;
+const ladd = (a, b) => { if (a === NEG) return b; if (b === NEG) return a; const m = Math.max(a, b); return m + L(1 + 10 ** (Math.min(a, b) - m)); };
+const lsub = (a, b) => { if (b === NEG) return a; const d = b - a; return d >= 0 ? NEG : a + L(1 - 10 ** d); };
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+function fmt(l) {
+  if (l === NEG || l < 0) return l === NEG ? '0' : (10 ** l).toFixed(1);
+  if (l < 3) return Math.floor(10 ** l + 1e-9).toString();
+  const e = Math.floor(l / 3), m = 10 ** (l - e * 3);
+  const ms = m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(1) : m.toFixed(2);
+  if (e < SUF.length) return ms + SUF[e];
+  let i = e - SUF.length, s = '', len = 2, span = 26 * 26;
+  while (i >= span) { i -= span; len++; span *= 26; }
+  for (let k = 0; k < len; k++) { s = String.fromCharCode(97 + i % 26) + s; i = Math.floor(i / 26); }
+  return ms + s;
+}
+
+// ====== Contenido (tiers infinitos) ======
+const NAMES = [['Hifa','🧵'],['Micelio','🕸️'],['Rizomorfo','🪢'],['Esclerocio','🫘'],['Seta','🍄'],['Anillo de hadas','💫'],
+  ['Red micorrícica','🌳'],['Bosque simbiótico','🌲'],['Mente colmena','🧠'],['Continente micelial','🗺️'],['Planeta hongo','🪐'],
+  ['Nube de esporas','☁️'],['Nebulosa fúngica','🌌'],['Galaxia micelial','🌀']];
+const tierName = k => k < NAMES.length ? NAMES[k] : ['Estrato ' + roman(k - NAMES.length + 2), '♾️'];
+function roman(n) { const v=[1000,900,500,400,100,90,50,40,10,9,5,4,1], s=['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I']; let r=''; v.forEach((x,i)=>{while(n>=x){r+=s[i];n-=x;}}); return r; }
+const gHue = k => (S.hueBase + k * 37) % 360;
+const G = k => ({ c0: 1 + k * 1.75 + k * k * 0.04, lg: L(1.15 + k * 0.004), p0: k * 1.32 - 0.3 });
+const BIOMES = ['Hojarasca', 'Tronco caído', 'Bosque de robles', 'Cueva húmeda', 'Pantano', 'Selva', 'Tundra', 'Ruinas', 'Arrecife', 'Luna', 'Marte', 'Vacío'];
+
+const UPS = [
+  { id: 'enz', n: 'Enzimas', i: '⚗️', d: 'Producción ×1.6', c: l => 2 + l * 1.25 + l * l * 0.02 },
+  { id: 'tap', n: 'Esporangios', i: '👆', d: 'Toque ×2 (+1% de prod/s)', c: l => 1.5 + l * 1.1 },
+  { id: 'sym', n: 'Simbiosis', i: '🤝', d: 'Cada tier potencia al anterior +5%', c: l => 6 + l * 3 },
+];
+
+// ====== Estado ======
+const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0 }, spores: NEG, biome: 0, hueBase: 160, last: Date.now(), allTime: NEG });
+let S = Object.assign(fresh(), JSON.parse(localStorage.getItem('micelio') || 'null') || {});
+['n','tot','spores','allTime'].forEach(k => { if (S[k] === null) S[k] = NEG; });
+const save = () => { S.last = Date.now(); localStorage.setItem('micelio', JSON.stringify(S)); };
+let buyAmt = '1';
+
+const sporeMult = () => L(1 + 0.1 * 10 ** Math.min(S.spores, 300)) + Math.max(0, S.spores - 300);
+const globalMult = () => S.ups.enz * L(1.6) + sporeMult();
+function genRate(k) {
+  const n = S.gens[k] || 0; if (!n) return NEG;
+  const g = G(k), above = S.gens.slice(k + 1).filter(x => x > 0).length;
+  return L(n) + g.p0 + Math.floor(n / 25) * L(2) + globalMult() + S.ups.sym * L(1 + 0.05 * above) * 3;
+}
+const totalRate = () => S.gens.reduce((a, _, k) => ladd(a, genRate(k)), NEG);
+const tapVal = () => ladd(S.ups.tap * L(2) + sporeMult(), totalRate() + L(0.01) + (S.ups.tap ? 0 : NEG));
+const genCost = (k, n) => G(k).c0 + n * G(k).lg;
+function bulk(k) {
+  const own = S.gens[k] || 0, g = G(k);
+  let cnt = buyAmt === 'max' ? 0 : +buyAmt, cost;
+  if (buyAmt === 'max') { // máximo asequible por serie geométrica
+    const r = 10 ** g.lg;
+    cnt = Math.floor(L(1 + (10 ** (S.n - genCost(k, own))) * (r - 1)) / g.lg);
+    if (!isFinite(cnt)) cnt = Math.floor((S.n - genCost(k, own)) / g.lg);
+    cnt = Math.max(1, cnt);
+  }
+  cost = genCost(k, own) + L((10 ** (cnt * g.lg) - 1) / (10 ** g.lg - 1));
+  if (!isFinite(cost)) cost = genCost(k, own + cnt - 1) + L(10 ** g.lg / (10 ** g.lg - 1));
+  return { cnt, cost };
+}
+const pending = () => { const l = (S.tot - 7) / 2; return l < 0 ? NEG : l; }; // sqrt(tot/1e7)
+
+// ====== Offline ======
+{
+  const dt = Math.min((Date.now() - S.last) / 1000, 12 * 3600);
+  const r = totalRate();
+  if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); setTimeout(() => toast('🌙 Mientras no estabas:<br><b>+' + fmt(g) + '</b> nutrientes'), 600); }
+}
+
+// ====== Canvas: la red de micelio ======
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
+function resize() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; }
+addEventListener('resize', resize); resize();
+
+let segs, tips, shrooms, pulses = [], parts = [], ripples = [], floats = [], maxR, cam = 1;
+const MAXSEG = 2600;
+function resetNet() {
+  segs = []; tips = []; shrooms = []; maxR = 20;
+  for (let i = 0; i < 5; i++) tips.push({ x: 0, y: 0, a: i / 5 * Math.PI * 2 + Math.random(), p: -1, t: 0, d: 0 });
+}
+resetNet();
+function grow(n) {
+  for (let i = 0; i < n && segs.length < MAXSEG; i++) {
+    if (!tips.length) return;
+    const ti = (Math.random() * tips.length) | 0, t = tips[ti];
+    t.a += (Math.random() - .5) * .7;
+    const len = 5 + Math.random() * 9;
+    const nx = t.x + Math.cos(t.a) * len, ny = t.y + Math.sin(t.a) * len;
+    const tier = Math.max(0, Math.min(t.t, S.gens.length - 1));
+    segs.push({ x1: t.x, y1: t.y, x2: nx, y2: ny, p: t.p, b: performance.now(), t: t.t, d: t.d });
+    t.x = nx; t.y = ny; t.p = segs.length - 1; t.d++;
+    maxR = Math.max(maxR, Math.hypot(nx, ny));
+    if (Math.random() < .09 && tips.length < 260) {
+      const owned = S.gens.map((g, k) => g ? k : -1).filter(k => k >= 0);
+      const nt = owned.length ? owned[(Math.random() * owned.length) | 0] : 0;
+      tips.push({ x: nx, y: ny, a: t.a + (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .7), p: t.p, t: nt, d: t.d });
+    }
+    if (Math.random() < .004 && t.d > 8) { tips.splice(ti, 1); }
+  }
+}
+function sprout(k) {
+  if (!segs.length) return;
+  const s = segs[segs.length - 1 - ((Math.random() * Math.min(400, segs.length)) | 0)];
+  shrooms.push({ x: s.x2, y: s.y2, s: 0, z: 4 + Math.random() * 5 + Math.min(k, 10) * .8, h: gHue(k), b: performance.now(), ph: Math.random() * 6 });
+  if (shrooms.length > 45) shrooms.shift();
+}
+
+// ====== Toques ======
+function toWorld(px, py) { return [(px - W / 2) / cam, (py - H * .56) / cam]; }
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const v = tapVal(); S.n = ladd(S.n, v); S.tot = ladd(S.tot, v);
+  ripples.push({ x, y, r: 0, a: 1 });
+  floats.push({ x, y, t: '+' + fmt(v), a: 1 });
+  for (let i = 0; i < 14; i++) { const an = Math.random() * 6.28, sp = 1 + Math.random() * 3.5; parts.push({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 1, l: 1, h: (S.hueBase + Math.random() * 60) % 360 }); }
+  grow(3);
+  const [wx, wy] = toWorld(x, y);
+  let best = null, bd = 1e9; for (let i = Math.max(0, segs.length - 800); i < segs.length; i++) { const s = segs[i], d = (s.x2 - wx) ** 2 + (s.y2 - wy) ** 2; if (d < bd) { bd = d; best = i; } }
+  if (best !== null) pulses.push({ i: best, f: 0, h: S.hueBase, big: true });
+  if (navigator.vibrate) navigator.vibrate(5);
+});
+
+// ====== Dibujo ======
+let growAcc = 0;
+function draw(now, dt) {
+  const r = totalRate(), owned = S.gens.reduce((a, b) => a + b, 0);
+  growAcc += dt * Math.min(80, 1.5 + Math.sqrt(owned) * 2 + Math.max(0, r) * 1.5);
+  if (growAcc >= 1) { grow(growAcc | 0); growAcc -= growAcc | 0; }
+  if (segs.length && Math.random() < dt * Math.min(30, 1 + owned * .3)) {
+    const i = Math.max(0, segs.length - 1 - ((Math.random() * segs.length) | 0));
+    pulses.push({ i, f: 0, h: gHue(segs[i].t) });
+  }
+  const target = Math.min(1.6, (Math.min(W, H) * .46) / maxR);
+  cam += (target - cam) * Math.min(1, dt * 1.5);
+
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = 'rgba(7,6,12,1)'; cx.fillRect(0, 0, W, H);
+  const bg = cx.createRadialGradient(W / 2, H * .56, 0, W / 2, H * .56, Math.max(W, H) * .7);
+  bg.addColorStop(0, `hsla(${S.hueBase},60%,18%,.55)`); bg.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+
+  cx.save(); cx.translate(W / 2, H * .56); cx.scale(cam, cam);
+  cx.lineCap = 'round'; cx.globalCompositeOperation = 'lighter';
+  // agrupar por tier
+  const groups = {};
+  for (const s of segs) (groups[s.t] ||= []).push(s);
+  for (const t in groups) {
+    const h = gHue(+t), arr = groups[t];
+    cx.beginPath(); for (const s of arr) { cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); }
+    cx.strokeStyle = `hsla(${h},90%,55%,.10)`; cx.lineWidth = 5 / cam ** .3; cx.stroke();
+    cx.strokeStyle = `hsla(${h},85%,70%,.55)`; cx.lineWidth = 1.1 / cam ** .3; cx.stroke();
+  }
+  // segmentos recién nacidos brillan
+  for (let i = Math.max(0, segs.length - 120); i < segs.length; i++) {
+    const s = segs[i], age = (now - s.b) / 700; if (age > 1) continue;
+    cx.strokeStyle = `hsla(${gHue(s.t)},100%,85%,${1 - age})`; cx.lineWidth = 2.2;
+    cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); cx.stroke();
+  }
+  // puntas
+  for (const t of tips) { cx.fillStyle = `hsla(${gHue(t.t)},100%,80%,.9)`; cx.beginPath(); cx.arc(t.x, t.y, 1.6, 0, 6.28); cx.fill(); }
+  // pulsos de nutrientes viajando al centro
+  for (let j = pulses.length - 1; j >= 0; j--) {
+    const p = pulses[j]; p.f += dt * (p.big ? 14 : 8);
+    while (p.f >= 1 && p.i >= 0) { p.f -= 1; p.i = segs[p.i].p; }
+    if (p.i < 0 || !segs[p.i]) { pulses.splice(j, 1); continue; }
+    const s = segs[p.i], x = s.x2 + (s.x1 - s.x2) * p.f, y = s.y2 + (s.y1 - s.y2) * p.f, rr = p.big ? 5 : 3;
+    const g = cx.createRadialGradient(x, y, 0, x, y, rr * 2.5);
+    g.addColorStop(0, `hsla(${p.h},100%,92%,1)`); g.addColorStop(1, `hsla(${p.h},100%,60%,0)`);
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, rr * 2.5, 0, 6.28); cx.fill();
+  }
+  if (pulses.length > 160) pulses.splice(0, pulses.length - 160);
+  // núcleo
+  const pr = 10 + Math.sin(now / 400) * 2;
+  const cg = cx.createRadialGradient(0, 0, 0, 0, 0, pr * 3);
+  cg.addColorStop(0, `hsla(${S.hueBase},100%,90%,.9)`); cg.addColorStop(1, `hsla(${S.hueBase},100%,50%,0)`);
+  cx.fillStyle = cg; cx.beginPath(); cx.arc(0, 0, pr * 3, 0, 6.28); cx.fill();
+  cx.globalCompositeOperation = 'source-over';
+  // setas
+  for (const m of shrooms) {
+    m.s = Math.min(1, (now - m.b) / 900); const e = 1 - (1 - m.s) ** 3, z = m.z * e / Math.max(.6, cam ** .5) * 1.4;
+    const sw = Math.sin(now / 900 + m.ph) * .08;
+    cx.save(); cx.translate(m.x, m.y); cx.rotate(sw);
+    const gl = cx.createRadialGradient(0, -z, 0, 0, -z, z * 2.4);
+    gl.addColorStop(0, `hsla(${m.h},100%,70%,.35)`); gl.addColorStop(1, `hsla(${m.h},100%,60%,0)`);
+    cx.fillStyle = gl; cx.beginPath(); cx.arc(0, -z, z * 2.4, 0, 6.28); cx.fill();
+    cx.fillStyle = '#efe6d6'; cx.fillRect(-z * .18, -z * 1.1, z * .36, z * 1.1);
+    const cap = cx.createLinearGradient(0, -z * 1.9, 0, -z);
+    cap.addColorStop(0, `hsl(${m.h},85%,68%)`); cap.addColorStop(1, `hsl(${m.h},70%,38%)`);
+    cx.fillStyle = cap; cx.beginPath(); cx.ellipse(0, -z * 1.05, z * .8, z * .75, 0, Math.PI, 0); cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.75)';
+    [[-.35,-1.45,.11],[.2,-1.6,.09],[.45,-1.25,.07]].forEach(([a,b,c]) => { cx.beginPath(); cx.arc(a*z, b*z, c*z, 0, 6.28); cx.fill(); });
+    cx.restore();
+  }
+  cx.restore();
+  // efectos de pantalla
+  cx.globalCompositeOperation = 'lighter';
+  for (let i = ripples.length - 1; i >= 0; i--) { const q = ripples[i]; q.r += dt * 160; q.a -= dt * 2; if (q.a <= 0) { ripples.splice(i, 1); continue; }
+    cx.strokeStyle = `hsla(${S.hueBase},100%,75%,${q.a})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 6.28); cx.stroke(); }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .04; p.vx *= .97; p.l -= dt * 1.4; if (p.l <= 0) { parts.splice(i, 1); continue; }
+    cx.fillStyle = `hsla(${p.h},100%,75%,${p.l})`; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * p.l + .5, 0, 6.28); cx.fill(); }
+  cx.globalCompositeOperation = 'source-over';
+  cx.textAlign = 'center'; cx.font = '700 17px -apple-system, system-ui';
+  for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= dt * 50; f.a -= dt * 1.1; if (f.a <= 0) { floats.splice(i, 1); continue; }
+    cx.fillStyle = `hsla(${S.hueBase},100%,85%,${f.a})`; cx.fillText(f.t, f.x, f.y - 14); }
+}
+
+// ====== UI ======
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.bar button').forEach(b => b.onclick = () => { document.querySelectorAll('.bar button').forEach(x => x.classList.remove('on')); b.classList.add('on'); buyAmt = b.dataset.b; });
+let tt; function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
+
+function card(el, h, icon) { el.className = 'card'; el.style.setProperty('--h', h);
+  el.innerHTML = `<div class="fill"></div><div class="ico">${icon}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
+const upEls = UPS.map((u, i) => { const b = card(document.createElement('button'), (S.hueBase + 180 + i * 40) % 360, u.i); b.querySelector('.ms').remove();
+  b.onclick = () => { const c = u.c(S.ups[u.id]); if (S.n >= c) { S.n = lsub(S.n, c); S.ups[u.id]++; burst(b); } }; $('ups').appendChild(b); return b; });
+const genEls = [];
+function genEl(k) {
+  if (genEls[k]) return genEls[k];
+  const [nm, ic] = tierName(k), b = card(document.createElement('button'), 0, ic);
+  b.onclick = () => {
+    const { cnt, cost } = bulk(k);
+    if (S.n >= cost - 1e-9) {
+      const before = S.gens[k] || 0;
+      S.n = lsub(S.n, Math.min(cost, S.n)); S.gens[k] = before + cnt;
+      const ms = Math.floor(S.gens[k] / 25) - Math.floor(before / 25);
+      if (!before) { toast(`${ic} <b>${nm}</b> desbloqueado`); for (let i = 0; i < 6; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); }
+      for (let i = 0; i < Math.min(ms, 5); i++) sprout(k);
+      if (ms) toast(`🍄 ${nm} ×2 producción (${Math.floor(S.gens[k] / 25) * 25})`);
+      if (Math.random() < .25) sprout(k);
+      grow(cnt * 2); burst(b);
+    }
+  };
+  $('gens').appendChild(b); return genEls[k] = b;
+}
+function burst(b) { const r = b.getBoundingClientRect(), s = $('stage').getBoundingClientRect();
+  for (let i = 0; i < 10; i++) parts.push({ x: W / 2 + (Math.random() - .5) * 40, y: H - 10, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, l: 1, h: (S.hueBase + Math.random() * 80) % 360 }); }
+
+$('prestige').onclick = () => {
+  const p = pending(); if (p < 0) return;
+  if (!confirm(`¿Esporular? Reinicias la red pero ganas ${fmt(p)} esporas (+10% producción cada una) y viajas a un nuevo bioma.`)) return;
+  const sp = ladd(S.spores, p), biome = S.biome + 1, at = ladd(S.allTime, S.tot);
+  S = Object.assign(fresh(), { spores: sp, biome, hueBase: (160 + biome * 67) % 360, allTime: at });
+  genEls.forEach(e => e.remove()); genEls.length = 0; resetNet(); save();
+  toast(`✨ Nuevo bioma: <b>${biomeName()}</b>`);
+};
+const biomeName = () => BIOMES[S.biome % BIOMES.length] + (S.biome >= BIOMES.length ? ' ' + roman(Math.floor(S.biome / BIOMES.length) + 1) : '');
+
+function ui() {
+  document.documentElement.style.setProperty('--hue', S.hueBase);
+  $('amount').textContent = fmt(S.n);
+  const r = totalRate(); if (r > NEG) $('rate').textContent = fmt(r) + ' /s  ·  toque ' + fmt(tapVal());
+  $('biome').textContent = '🌍 ' + biomeName();
+  $('spores').textContent = S.spores > NEG ? '✨ ' + fmt(S.spores) + ' esporas (×' + fmt(sporeMult()) + ')' : '';
+  UPS.forEach((u, i) => { const b = upEls[i], c = u.c(S.ups[u.id]), ok = S.n >= c;
+    b.querySelector('.name').textContent = u.n; b.querySelector('.sub').textContent = u.d;
+    b.querySelector('.own').textContent = S.ups[u.id]; b.querySelector('.cost').textContent = fmt(c);
+    b.classList.toggle('ok', ok); b.classList.toggle('no', !ok); b.querySelector('.fill').style.width = Math.min(100, 10 ** (S.n - c) * 100) + '%'; });
+  // tiers visibles: los poseídos + el siguiente
+  let vis = 0; while ((S.gens[vis] || 0) > 0) vis++;
+  for (let k = 0; k <= vis; k++) {
+    const b = genEl(k), own = S.gens[k] || 0, { cnt, cost } = bulk(k), ok = S.n >= cost - 1e-9, [nm] = tierName(k);
+    b.style.setProperty('--h', gHue(k));
+    const hidden = !own && S.n < cost - 1.5;
+    b.classList.toggle('locked', hidden);
+    b.querySelector('.name').textContent = hidden ? '? ? ?' : nm;
+    b.querySelector('.sub').textContent = own ? fmt(genRate(k)) + ' /s' : '+' + fmt(G(k).p0 + globalMult()) + ' /s cada uno';
+    b.querySelector('.own').textContent = own;
+    b.querySelector('.cost').textContent = (cnt > 1 ? '×' + cnt + ' ' : '') + fmt(cost);
+    b.querySelector('.ms i').style.width = (own % 25) / 25 * 100 + '%';
+    b.classList.toggle('ok', ok); b.classList.toggle('no', !ok);
+    b.querySelector('.fill').style.width = Math.min(100, 10 ** (S.n - cost) * 100) + '%';
+  }
+  const p = pending();
+  $('psub').textContent = p > NEG ? `Ganarías ${fmt(p)} esporas · nuevo bioma` : `Necesitas ${fmt(7)} nutrientes totales`;
+  $('prestige').classList.toggle('ok', p > NEG); $('prestige').classList.toggle('no', p === NEG);
+}
+
+// ====== Bucle ======
+let last = performance.now(), uiAcc = 0, saveAcc = 0;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const r = totalRate(); if (r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); }
+  draw(now, dt);
+  if ((uiAcc += dt) > .1) { uiAcc = 0; ui(); }
+  if ((saveAcc += dt) > 5) { saveAcc = 0; save(); }
+  requestAnimationFrame(loop);
+}
+// regenerar la red al cargar según lo que ya tienes
+S.gens.forEach((n, k) => { if (n) for (let i = 0; i < 3; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); });
+grow(Math.min(MAXSEG, 40 + S.gens.reduce((a, b) => a + b, 0) * 6));
+for (let i = 0; i < Math.min(30, S.gens.reduce((a, b, k) => a + Math.floor(b / 25), 0)); i++) sprout(i % Math.max(1, S.gens.length));
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const dt = Math.min((Date.now() - S.last) / 1000, 12 * 3600), r = totalRate(); if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); toast('🌙 +' + fmt(g) + ' mientras no estabas'); } } });
+addEventListener('pagehide', save);
+requestAnimationFrame(loop);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
