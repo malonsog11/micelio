@@ -224,6 +224,18 @@
   #tbuy small { font-weight: 400; font-style: italic; font-size: 12px; opacity: .9; }
   #tbuy:disabled { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.55); box-shadow: none; }
   #tbuy:not(:disabled):active { transform: scale(.95); }
+
+  #tdetail { flex-wrap: wrap; }
+  .lvls { flex: 0 0 100%; list-style: none; margin: 12px 0 2px; padding: 10px 0 0; border-top: 1px solid hsl(var(--h) 80% 70% / .25); position: relative; z-index: 1; }
+  .lvls li { display: flex; align-items: center; gap: 10px; padding: 5px 2px; font: 14px var(--serif); color: hsl(var(--h) 25% 75% / .55); }
+  .lvls li b { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; border: 1.5px solid hsl(var(--h) 60% 60% / .35); }
+  .lvls li span { flex: 1; }
+  .lvls li.got { color: hsl(var(--h) 60% 90%); }
+  .lvls li.got b { background: hsl(var(--h) 90% 60%); border-color: hsl(var(--h) 90% 60%); color: hsl(var(--h) 60% 10%); box-shadow: 0 0 8px hsl(var(--h) 100% 60% / .6); }
+  .lvls li.next { color: #fff; }
+  .lvls li.next b { border-color: hsl(var(--h) 100% 75%); color: hsl(var(--h) 100% 80%); animation: ping2 1.6s ease-in-out infinite; }
+  @keyframes ping2 { 50% { box-shadow: 0 0 0 4px hsl(var(--h) 100% 70% / .25); } }
+  .lvls li em { font-size: 11px; font-variant: small-caps; letter-spacing: 1px; color: hsl(var(--h) 100% 78%); }
 </style>
 </head>
 <body>
@@ -372,7 +384,7 @@ const TREE = [
   { id: 'toque', n: 'Toque fértil',    i: 'toque', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
   { id: 'here',  n: 'Herencia',        i: 'here', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
   { id: 'sueno', n: 'Sueño profundo',  i: 'sueno', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
-  { id: 'auto',  n: 'Instinto fúngico', i: 'auto', d: 'Nv1 red sola · Nv2 mejoras · Nv3 ×2 velocidad · Nv4 presupuesto · Nv5 esporular solo · Nv6 instantáneo', c0: 0, g: L(4), req: 'raiz', dep: 1, max: 6 },
+  { id: 'auto',  n: 'Instinto fúngico', i: 'auto', d: 'El micelio aprende a crecer por su cuenta, sin que tengas que tocar nada.', lv: ['Compra niveles de la red por ti', 'También compra las mejoras', 'Actúa el doble de rápido', 'Te deja decidir cuánto puede gastar', 'Esporula solo al alcanzar tu objetivo', 'Reacciona al instante, sin esperas'], c0: 0, g: L(4), req: 'raiz', dep: 1, max: 6 },
   { id: 'hito',  n: 'Fructificación',  i: 'hito', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
   { id: 'veloz', n: 'Esporas veloces', i: 'veloz', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
   { id: 'pared', n: 'Paredes finas',   i: 'pared', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
@@ -810,7 +822,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 const TPOS = { raiz: [50, 82], toque: [18, 58], auto: [50, 54], hito: [82, 58], here: [18, 33], veloz: [62, 30], pared: [82, 10], sueno: [32, 10] };
 const THUE = { raiz: 140, toque: 320, here: 35, sueno: 230, auto: 190, hito: 15, veloz: 170, pared: 275 };
 let tSel = 'raiz';
-$('tree').innerHTML = `<div id="tmap"><svg id="tlinks" preserveAspectRatio="none" viewBox="0 0 100 100"></svg><div id="tdeco"></div></div><div id="tdetail" class="card"><div class="fill"></div><div class="art"></div><div class="frame"></div><div class="ico"></div><div class="info"><div class="name"></div><div class="sub"></div><div class="lvl"></div></div><button id="tbuy"></button></div>`;
+$('tree').innerHTML = `<div id="tmap"><svg id="tlinks" preserveAspectRatio="none" viewBox="0 0 100 100"></svg><div id="tdeco"></div></div><div id="tdetail" class="card"><div class="fill"></div><div class="art"></div><div class="frame"></div><div class="ico"></div><div class="info"><div class="name"></div><div class="sub"></div><div class="lvl"></div></div><button id="tbuy"></button><ol class="lvls"></ol></div>`;
 { // decoración: anillos y esporas flotando en el fondo del mapa
   let d = ''; for (let i = 0; i < 26; i++) d += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 6}s;--s:${.5 + Math.random()}"></i>`;
   $('tdeco').innerHTML = d;
@@ -854,6 +866,8 @@ function treeUI() {
   if (d._id !== t.id) { d._id = t.id; d.querySelector('.ico').innerHTML = ic(t.i); d.querySelector('.art').innerHTML = ic(t.i); }
   d.querySelector('.name').innerHTML = (locked ? ic('lock', 's') : '') + t.n;
   d.querySelector('.sub').textContent = t.d;
+  const ol = d.querySelector('.lvls'); ol.hidden = !t.lv;
+  if (t.lv) ol.innerHTML = t.lv.map((x, i) => `<li class="${i < lv ? 'got' : i === lv ? 'next' : ''}"><b>${i + 1}</b><span>${x}</span>${i === lv && !locked ? '<em>siguiente</em>' : ''}</li>`).join('');
   d.querySelector('.lvl').textContent = locked ? `Requiere ${TREE.find(x => x.id === t.req).n}` : `Nivel ${lv}${t.max ? ' de ' + t.max : ''}`;
   const btn = $('tbuy'); btn.disabled = !ok;
   btn.innerHTML = maxed ? 'Completo' : locked ? ic('lock', 's') + 'Bloqueado' : `<span>${lv ? 'Mejorar' : 'Aprender'}</span><small>${ic('spora', 's')}${fmt(c)}</small>`;
