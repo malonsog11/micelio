@@ -96,13 +96,39 @@
   #spav b { font-family: var(--serif); font-weight: 600; display: flex; align-items: center; justify-content: center; }
   .row span:first-child { font-family: var(--serif); font-size: 15px; }
   .cost { font-family: var(--serif); font-style: italic; }
+
+  /* ---- Ornamentación ---- */
+  #panel { background: var(--grain), radial-gradient(120% 60% at 50% 0%, #1a1424 0%, #0d0a14 55%, #08070c 100%); border-top: 1px solid rgba(201,180,138,.35);
+    box-shadow: 0 -1px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,240,210,.06); }
+  #panel::before { content: ''; display: block; height: 6px; margin: -4px 30% 10px; border-radius: 3px; background: rgba(201,180,138,.25); }
+  h3 { display: flex; align-items: center; gap: 10px; color: #d8c49c; opacity: .8; margin: 18px 2px 8px; }
+  h3::before, h3::after { content: ''; flex: 1; height: 10px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'><path d='M0 5 H104 M104 5 L109 1 L114 5 L109 9 Z' fill='none' stroke='%23c9b48a' stroke-width='1'/><circle cx='98' cy='5' r='1.2' fill='%23c9b48a'/><circle cx='92' cy='5' r='.8' fill='%23c9b48a'/></svg>") center / 100% 100% no-repeat; opacity: .6; }
+  h3::before { transform: scaleX(-1); }
+  .card { background: var(--grain), linear-gradient(160deg, hsl(var(--h) 25% 14% / .9), hsl(var(--h) 20% 8% / .95)); border-color: hsl(var(--h) 40% 50% / .22);
+    box-shadow: inset 0 1px 0 rgba(255,240,210,.06), 0 2px 6px rgba(0,0,0,.35); }
+  .card::after { content: ''; position: absolute; inset: 3px; border: 1px solid hsl(var(--h) 50% 70% / .1); border-radius: 9px; pointer-events: none; }
+  .card .art { position: absolute; right: -14px; top: 50%; width: 96px; height: 96px; transform: translateY(-50%) rotate(-14deg); color: hsl(var(--h) 60% 70%); opacity: .07; pointer-events: none; }
+  .card .art .ic { width: 100%; height: 100%; stroke-width: 1; }
+  .card.ok .art { opacity: .13; }
+  .ico { box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 0 4px hsl(var(--h) 55% 60% / .25), inset 0 0 12px hsl(var(--h) 70% 50% / .25); background: radial-gradient(circle at 40% 35%, hsl(var(--h) 60% 30%), hsl(var(--h) 50% 10%) 75%); }
+  .tabs { background: var(--grain), rgba(0,0,0,.3); border: 1px solid rgba(201,180,138,.15); }
+  .tabs button.on { background: linear-gradient(rgba(255,240,210,.1), rgba(255,240,210,.04)); box-shadow: inset 0 0 0 1px rgba(201,180,138,.3); color: #f0e2c4; }
+  .bar button, .opt { background: linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.02)); }
+  #cart { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  #cart .fl { width: 54px; height: 22px; color: hsl(var(--hue) 70% 70% / .7); }
+  #cart .fl.r { transform: scaleX(-1); }
+  #cart .fl svg { width: 100%; height: 100%; }
+  #unit { font-family: var(--serif); font-variant: small-caps; letter-spacing: 3px; font-size: 12px; opacity: .6; margin-top: -4px; }
+  #prestige { background: var(--grain), linear-gradient(160deg, #3a1a3a, #170a18); border-color: rgba(255,150,220,.35); }
+  #prestige.ok { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 22px rgba(255,120,210,.35), inset 0 0 14px rgba(255,120,210,.2); } }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="hud"><div id="amount">0</div><div id="rate">toca para descomponer</div></div>
+    <div id="hud"><div id="cart"><span class="fl l"><svg viewBox='0 0 60 24'><path d='M58 12 C44 12 40 4 28 6 C20 7 16 14 6 12 M40 9 C38 4 34 2 30 1 M32 7 C30 12 34 18 40 20 M22 9 C20 14 22 19 26 22 M14 12 C12 8 8 6 3 6' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/><circle cx='30' cy='1.5' r='1.3' fill='currentColor'/><circle cx='40' cy='20' r='1.3' fill='currentColor'/><circle cx='26' cy='22' r='1.1' fill='currentColor'/><circle cx='3' cy='6' r='1.2' fill='currentColor'/><circle cx='4' cy='12' r='1.6' fill='currentColor'/></svg></span><div><div id="amount">0</div><div id="unit">nutrientes</div></div><span class="fl r"><svg viewBox='0 0 60 24'><path d='M58 12 C44 12 40 4 28 6 C20 7 16 14 6 12 M40 9 C38 4 34 2 30 1 M32 7 C30 12 34 18 40 20 M22 9 C20 14 22 19 26 22 M14 12 C12 8 8 6 3 6' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/><circle cx='30' cy='1.5' r='1.3' fill='currentColor'/><circle cx='40' cy='20' r='1.3' fill='currentColor'/><circle cx='26' cy='22' r='1.1' fill='currentColor'/><circle cx='3' cy='6' r='1.2' fill='currentColor'/><circle cx='4' cy='12' r='1.6' fill='currentColor'/></svg></span></div><div id="rate">toca para descomponer</div></div>
     <div id="biome"></div><div id="spores"></div>
   </div>
   <div id="panel">
@@ -217,6 +243,11 @@ const ICONS = {
 };
 const ic = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true">${ICONS[k] || ICONS.estrato}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = ic(e.dataset.ic));
+// textura de papel (grano) generada una vez
+{ const c = document.createElement('canvas'); c.width = c.height = 140; const g = c.getContext('2d'), d = g.createImageData(140, 140);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 22; }
+  g.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
+
 
 const save = () => { if (typeof wiping !== 'undefined' && wiping) return; S.last = Date.now(); localStorage.setItem('micelio', JSON.stringify(S)); };
 let buyAmt = '1';
@@ -303,7 +334,7 @@ function grow(n) {
 function sprout(k) {
   if (!segs.length) return;
   const s = segs[segs.length - 1 - ((Math.random() * Math.min(400, segs.length)) | 0)];
-  shrooms.push({ x: s.x2, y: s.y2, s: 0, z: 4 + Math.random() * 5 + Math.min(k, 10) * .8, h: gHue(k), b: performance.now(), ph: Math.random() * 6 });
+  shrooms.push({ sp: (Math.random() * 4) | 0, x: s.x2, y: s.y2, s: 0, z: 4 + Math.random() * 5 + Math.min(k, 10) * .8, h: gHue(k), b: performance.now(), ph: Math.random() * 6 });
   if (shrooms.length > 45) shrooms.shift();
   S.st.shrooms++;
 }
@@ -431,6 +462,7 @@ function drawBg(dt) {
   if (!(W > 0 && H > 0)) return;
   const key = S.biome + ':' + W + ':' + H; if (key !== bgKey) { bgKey = key; buildBg(); }
   if (bgC && bgC.width) cx.drawImage(bgC, 0, 0, W, H);
+  drawFauna(dt);
   const type = AMBIENT[S.biome % AMBIENT.length], cap = S.cfg.lowfx ? 8 : 30;
   if (amb.length < cap && Math.random() < dt * (type === 'dust' || type === 'twinkle' ? 6 : 2.5)) {
     const p = { t: type, x: Math.random() * W, y: 0, l: 1, ph: Math.random() * 6, r: Math.random() * 6 };
@@ -456,6 +488,98 @@ function drawBg(dt) {
   }
 }
 
+
+// ====== Setas: cuatro especies dibujadas con detalle ======
+function drawShroom(g, m, z) {
+  const h = m.h, ink = 'rgba(30,18,10,.45)', lw = Math.max(.4, z * .05);
+  const stem = (w0, w1, top) => { const gr = g.createLinearGradient(-z * w0, 0, z * w0, 0); gr.addColorStop(0, '#cfc2ac'); gr.addColorStop(.45, '#f4ecdc'); gr.addColorStop(1, '#b6a68c');
+    g.beginPath(); g.moveTo(-z * w0, 0); g.quadraticCurveTo(-z * w1 * 1.1, top * .5, -z * w1, top); g.lineTo(z * w1, top); g.quadraticCurveTo(z * w1 * 1.1, top * .5, z * w0, 0); g.closePath();
+    g.fillStyle = gr; g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.stroke(); };
+  const capGrad = (y0, y1) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, `hsl(${h},80%,70%)`); gr.addColorStop(.6, `hsl(${h},70%,48%)`); gr.addColorStop(1, `hsl(${h},60%,30%)`); return gr; };
+  if (m.sp === 0) { // amanita: bulbo, anillo, sombrero con verrugas
+    g.beginPath(); g.ellipse(0, -z * .1, z * .3, z * .18, 0, 0, 6.28); g.fillStyle = '#e8dcc6'; g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.stroke();
+    stem(.2, .15, -z * 1.1);
+    g.beginPath(); g.moveTo(-z * .26, -z * .75); g.quadraticCurveTo(0, -z * .6, z * .26, -z * .75); g.lineTo(z * .2, -z * .68); g.quadraticCurveTo(0, -z * .55, -z * .2, -z * .68); g.fillStyle = '#efe4d0'; g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, -z * 1.08, z * .9, z * .14, 0, 0, Math.PI); g.fillStyle = `hsl(${h},30%,80%)`; g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(60,40,30,.35)'; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(i * z * .12, -z * 1.06); g.lineTo(i * z * .05, -z * 1.0); g.stroke(); }
+    g.beginPath(); g.ellipse(0, -z * 1.08, z * .9, z * .8, 0, Math.PI, 0); g.fillStyle = capGrad(-z * 1.9, -z * 1.05); g.fill(); g.strokeStyle = ink; g.stroke();
+    g.fillStyle = 'rgba(255,250,240,.9)'; [[-.5,-1.35,.1],[-.15,-1.7,.12],[.3,-1.55,.09],[.6,-1.25,.07],[-.7,-1.15,.06],[.05,-1.3,.07]].forEach(([a, b, c]) => { g.beginPath(); g.arc(a * z, b * z, c * z, 0, 6.28); g.fill(); });
+  } else if (m.sp === 1) { // coprino: sombrero de campana alto con estrías
+    stem(.13, .09, -z * 1.3);
+    g.beginPath(); g.moveTo(-z * .45, -z * 1.0); g.bezierCurveTo(-z * .55, -z * 2.1, z * .55, -z * 2.1, z * .45, -z * 1.0); g.quadraticCurveTo(0, -z * .9, -z * .45, -z * 1.0);
+    g.fillStyle = capGrad(-z * 2, -z); g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.3)'; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * z * .05, -z * 1.82); g.quadraticCurveTo(i * z * .14, -z * 1.4, i * z * .13, -z * 1.02); g.stroke(); }
+    g.fillStyle = 'rgba(20,10,20,.55)'; for (let i = -4; i <= 4; i++) { g.beginPath(); g.ellipse(i * z * .1, -z * .98, z * .05, z * .09, 0, 0, 6.28); g.fill(); }
+  } else if (m.sp === 2) { // rebozuelo: embudo con pliegues
+    g.beginPath(); g.moveTo(-z * .15, 0); g.quadraticCurveTo(-z * .2, -z * .7, -z * .8, -z * 1.25);
+    for (let i = 0; i <= 8; i++) g.lineTo(-z * .8 + i * z * .2, -z * 1.25 - Math.sin(i * 1.7) * z * .08);
+    g.quadraticCurveTo(z * .2, -z * .7, z * .15, 0); g.closePath(); g.fillStyle = capGrad(-z * 1.35, 0); g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.stroke();
+    g.strokeStyle = 'rgba(40,20,10,.35)'; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * z * .03, -z * .2); g.quadraticCurveTo(i * z * .1, -z * .8, i * z * .22, -z * 1.2); g.stroke(); }
+    g.beginPath(); g.ellipse(0, -z * 1.25, z * .8, z * .12, 0, 0, 6.28); g.fillStyle = `hsl(${h},70%,62%)`; g.fill(); g.strokeStyle = ink; g.stroke();
+  } else { // colmenilla: alveolos
+    stem(.22, .2, -z * .8);
+    g.beginPath(); g.ellipse(0, -z * 1.45, z * .45, z * .75, 0, 0, 6.28); g.fillStyle = capGrad(-z * 2.2, -z * .7); g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.stroke();
+    g.fillStyle = 'rgba(25,12,8,.5)'; for (let r = 0; r < 5; r++) for (let c = -2; c <= 2; c++) { const y = -z * (.9 + r * .25), x = c * z * .16 + (r % 2) * z * .08, k = 1 - Math.abs(y / z + 1.45) / .8;
+      if (Math.abs(x) < z * .42 * k + z * .02) { g.beginPath(); g.ellipse(x, y, z * .06, z * .09, 0, 0, 6.28); g.fill(); } }
+  }
+}
+
+// ====== Criaturas que habitan cada bioma ======
+const FAUNA = { 0: ['worm', 'beetle'], 1: ['worm', 'snail'], 2: ['worm', 'beetle'], 3: ['worm'], 4: ['worm'], 5: ['worm', 'beetle'], 6: [], 7: ['worm', 'beetle'], 8: ['fish', 'fish'], 9: [], 10: [], 11: [] };
+let fauna = [], faunaKey = '';
+function spawnFauna() {
+  fauna = (FAUNA[S.biome % 12] || []).map((t, i) => {
+    if (t === 'worm') { const y = GY + 40 + Math.random() * (H - GY - 70), x = Math.random() * W, a = Math.random() < .5 ? 0 : Math.PI; return { t, x, y, a, pts: Array.from({ length: 14 }, (_, k) => [x - Math.cos(a) * k * 2.5, y]), ph: Math.random() * 6 }; }
+    if (t === 'fish') return { t, x: Math.random() * W, y: GY * (.35 + i * .3), v: (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 10), ph: Math.random() * 6 };
+    return { t, x: Math.random() * W, y: GY + (t === 'snail' ? -16 : 1), v: (Math.random() < .5 ? -1 : 1) * (t === 'snail' ? 2.5 : 9), ph: Math.random() * 6, rest: 0 };
+  });
+}
+function drawFauna(dt) {
+  const key = S.biome + ':' + W + ':' + H; if (key !== faunaKey) { faunaKey = key; spawnFauna(); }
+  const g = cx; g.lineCap = 'round';
+  for (const f of fauna) {
+    f.ph += dt;
+    if (f.t === 'worm') { // lombriz: avanza ondulando y deja un rastro de segmentos
+      f.a += Math.sin(f.ph * .7) * dt * .6; if (f.y < GY + 30) f.a += dt; if (f.y > H - 20) f.a -= dt;
+      const sp = 6 + Math.sin(f.ph * 3) * 3; f.x += Math.cos(f.a) * sp * dt; f.y += Math.sin(f.a) * sp * dt;
+      if (f.x < -40) f.x = W + 30; if (f.x > W + 40) f.x = -30;
+      const head = f.pts[0]; if (Math.hypot(head[0] - f.x, head[1] - f.y) > 2.2) { f.pts.unshift([f.x, f.y]); f.pts.pop(); }
+      g.beginPath(); f.pts.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x, y)); g.strokeStyle = 'rgba(150,85,80,.75)'; g.lineWidth = 3.4; g.stroke();
+      g.strokeStyle = 'rgba(230,160,150,.35)'; g.lineWidth = 1; g.stroke();
+      g.strokeStyle = 'rgba(60,25,25,.5)'; g.lineWidth = .8; for (let k = 2; k < f.pts.length; k += 2) { const [x, y] = f.pts[k]; g.beginPath(); g.arc(x, y, 1.7, 0, 6.28); g.stroke(); }
+      g.fillStyle = 'rgba(200,110,100,.9)'; g.beginPath(); g.arc(f.pts[4][0], f.pts[4][1], 2.3, 0, 6.28); g.fill(); // clitelo
+    } else if (f.t === 'beetle') { // escarabajo: camina, se para, da la vuelta
+      if (f.rest > 0) f.rest -= dt; else { f.x += f.v * dt; if (Math.random() < dt * .25) f.rest = 1 + Math.random() * 2; if (Math.random() < dt * .1 || f.x < 10 || f.x > W - 10) f.v *= -1; }
+      const d = Math.sign(f.v), step = f.rest > 0 ? 0 : Math.sin(f.ph * 18) * 1.2;
+      g.save(); g.translate(f.x, f.y - 3); g.scale(d, 1);
+      g.strokeStyle = 'rgba(20,15,10,.9)'; g.lineWidth = .8;
+      for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 2.5, 0); g.lineTo(k * 3 + (k % 2 ? step : -step), 3.2); g.stroke(); }
+      g.beginPath(); g.ellipse(0, -1, 5, 3.4, 0, 0, 6.28); const gr = g.createLinearGradient(0, -4, 0, 2); gr.addColorStop(0, '#4a6a5a'); gr.addColorStop(1, '#1a2622'); g.fillStyle = gr; g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-.5, -4.3); g.lineTo(-.5, 2.3); g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+      g.beginPath(); g.arc(5.4, -.6, 1.8, 0, 6.28); g.fillStyle = '#1a2420'; g.fill();
+      g.beginPath(); g.moveTo(6.5, -1.6); g.quadraticCurveTo(8.5, -4, 9.5, -3.5); g.moveTo(6.5, -1); g.quadraticCurveTo(9, -2.5, 10, -1.8); g.strokeStyle = 'rgba(20,15,10,.8)'; g.stroke();
+      g.fillStyle = 'rgba(200,255,230,.35)'; g.beginPath(); g.ellipse(-1.5, -2.6, 1.6, .7, -.3, 0, 6.28); g.fill();
+      g.restore();
+    } else if (f.t === 'snail') { // caracol sobre el tronco
+      f.x += f.v * dt; if (f.x < 15 || f.x > W * .68) f.v *= -1; const d = Math.sign(f.v), st = 1 + Math.sin(f.ph * 2) * .06;
+      g.save(); g.translate(f.x, f.y); g.scale(d, 1);
+      g.beginPath(); g.moveTo(-7, 0); g.quadraticCurveTo(0, 1.5 * st, 8 * st, 0); g.quadraticCurveTo(9, -3, 7, -4); g.lineTo(-5, -1); g.closePath(); g.fillStyle = '#b4a48a'; g.fill(); g.strokeStyle = 'rgba(40,30,20,.6)'; g.lineWidth = .7; g.stroke();
+      g.beginPath(); g.moveTo(7, -4); g.lineTo(9, -8); g.moveTo(6, -3.5); g.lineTo(7, -7); g.stroke(); g.fillStyle = '#2a2018'; g.beginPath(); g.arc(9, -8, .8, 0, 6.28); g.arc(7, -7, .7, 0, 6.28); g.fill();
+      g.beginPath(); g.arc(-1, -5, 5, 0, 6.28); g.fillStyle = '#8a5a34'; g.fill(); g.stroke();
+      g.beginPath(); for (let t = 0; t < 12; t += .2) { const r = 4.6 - t * .37; g[t ? 'lineTo' : 'moveTo'](-1 + Math.cos(t) * r, -5 + Math.sin(t) * r); } g.strokeStyle = 'rgba(40,20,10,.7)'; g.stroke();
+      g.restore();
+    } else if (f.t === 'fish') { // pececillo del arrecife
+      f.x += f.v * dt; f.y += Math.sin(f.ph * 1.5) * dt * 4; if (f.x < -20) f.x = W + 15; if (f.x > W + 20) f.x = -15;
+      const d = Math.sign(f.v), tail = Math.sin(f.ph * 10) * 2;
+      g.save(); g.translate(f.x, f.y); g.scale(d, 1);
+      g.beginPath(); g.moveTo(-6, 0); g.lineTo(-10, -3 + tail); g.lineTo(-10, 3 + tail); g.closePath(); g.fillStyle = '#d07a3a'; g.fill();
+      g.beginPath(); g.ellipse(0, 0, 7, 3.6, 0, 0, 6.28); g.fillStyle = '#e8904a'; g.fill(); g.strokeStyle = 'rgba(40,20,10,.5)'; g.lineWidth = .7; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(1, -3.2); g.lineTo(1, 3.2); g.moveTo(-3, -2.8); g.lineTo(-3, 2.8); g.stroke();
+      g.fillStyle = '#111'; g.beginPath(); g.arc(4.2, -.8, .8, 0, 6.28); g.fill(); g.restore();
+    }
+  }
+  g.lineCap = 'butt';
+}
 // ====== Toques ======
 function toWorld(px, py) { return [(px - W / 2) / cam, (py - H * .56) / cam]; }
 cv.addEventListener('pointerdown', e => {
@@ -494,12 +618,14 @@ function draw(now, dt) {
   cx.lineCap = 'round'; cx.globalCompositeOperation = 'lighter';
   // agrupar por tier
   const groups = {};
-  for (const s of segs) (groups[s.t] ||= []).push(s);
-  for (const t in groups) {
-    const h = gHue(+t), arr = groups[t];
+  // agrupadas por nivel y por grosor: las hifas viejas (cerca del núcleo) son cordones gruesos
+  for (const s of segs) (groups[s.t + '_' + (s.d < 6 ? 0 : s.d < 18 ? 1 : 2)] ||= []).push(s);
+  for (const key in groups) {
+    const [t, b] = key.split('_'), h = gHue(+t), arr = groups[key], wf = [2.6, 1.6, 1][b] / cam ** .3;
     cx.beginPath(); for (const s of arr) { cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); }
-    if (!S.cfg.lowfx) { cx.strokeStyle = `hsla(${h},90%,55%,.10)`; cx.lineWidth = 5 / cam ** .3; cx.stroke(); }
-    cx.strokeStyle = `hsla(${h},85%,70%,.55)`; cx.lineWidth = 1.1 / cam ** .3; cx.stroke();
+    if (!S.cfg.lowfx) { cx.strokeStyle = `hsla(${h},90%,55%,.10)`; cx.lineWidth = 4.5 * wf; cx.stroke(); }
+    cx.strokeStyle = `hsla(${h},${b == 0 ? 55 : 85}%,${b == 0 ? 78 : 70}%,${b == 0 ? .7 : .55})`; cx.lineWidth = 1.1 * wf; cx.stroke();
+    if (b == 0) { cx.strokeStyle = `hsla(${h},100%,92%,.35)`; cx.lineWidth = .5; cx.stroke(); } // brillo interior del cordón
   }
   // segmentos recién nacidos brillan
   for (let i = Math.max(0, segs.length - 120); i < segs.length; i++) {
@@ -528,18 +654,13 @@ function draw(now, dt) {
   cx.globalCompositeOperation = 'source-over';
   // setas
   for (const m of shrooms) {
-    m.s = Math.max(0, Math.min(1, (now - m.b) / 900)); if (!m.s) continue; const e = 1 - (1 - m.s) ** 3, z = m.z * e / Math.max(.6, cam ** .5) * 1.4;
+    m.s = Math.max(0, Math.min(1, (now - m.b) / 900)); if (!m.s) continue; const e = 1 - (1 - m.s) ** 3, z = m.z * e / Math.max(.6, cam ** .5) * 2.1;
     const sw = Math.sin(now / 900 + m.ph) * .08;
     cx.save(); cx.translate(m.x, m.y); cx.rotate(sw);
     const gl = cx.createRadialGradient(0, -z, 0, 0, -z, z * 2.4);
     gl.addColorStop(0, `hsla(${m.h},100%,70%,.35)`); gl.addColorStop(1, `hsla(${m.h},100%,60%,0)`);
     cx.fillStyle = gl; cx.beginPath(); cx.arc(0, -z, z * 2.4, 0, 6.28); cx.fill();
-    cx.fillStyle = '#efe6d6'; cx.fillRect(-z * .18, -z * 1.1, z * .36, z * 1.1);
-    const cap = cx.createLinearGradient(0, -z * 1.9, 0, -z);
-    cap.addColorStop(0, `hsl(${m.h},85%,68%)`); cap.addColorStop(1, `hsl(${m.h},70%,38%)`);
-    cx.fillStyle = cap; cx.beginPath(); cx.ellipse(0, -z * 1.05, z * .8, z * .75, 0, Math.PI, 0); cx.fill();
-    cx.fillStyle = 'rgba(255,255,255,.75)';
-    [[-.35,-1.45,.11],[.2,-1.6,.09],[.45,-1.25,.07]].forEach(([a,b,c]) => { cx.beginPath(); cx.arc(a*z, b*z, c*z, 0, 6.28); cx.fill(); });
+    drawShroom(cx, m, z);
     cx.restore();
   }
   cx.restore();
@@ -561,7 +682,7 @@ document.querySelectorAll('.bar:not(.auto) button').forEach(b => b.onclick = () 
 let tt; function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
 
 function card(el, h, icon) { el.className = 'card'; el.style.setProperty('--h', h);
-  el.innerHTML = `<div class="fill"></div><div class="ico">${ic(icon)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
+  el.innerHTML = `<div class="fill"></div><div class="art">${ic(icon)}</div><div class="ico">${ic(icon)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
 let tab = 'red';
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); tab = b.dataset.t;
