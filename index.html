@@ -67,6 +67,7 @@
   .row { display: flex; justify-content: space-between; padding: 11px 6px; border-bottom: 1px solid var(--line); font-size: 14px; }
   .row span:first-child { opacity: .65; }
   .row { align-items: center; }
+  [hidden] { display: none !important; }
   .auto button { font-size: 13px; white-space: nowrap; padding: 8px 4px; }
   .opt { padding: 6px 14px; min-width: 96px; color: var(--acc); }
   .row span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -83,7 +84,8 @@
     <div class="tabs"><button data-t="red" class="on">🕸️ Red</button><button data-t="arbol">✨ Esporas<span id="dot"></span></button><button data-t="stats">📊 Datos</button><button data-t="cfg">⚙️</button></div>
     <div id="t-red">
       <div class="bar"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="max">MÁX</button></div>
-      <div class="bar auto"><button id="ag">🤖 Red auto</button><button id="au">🤖 Mejoras auto</button></div>
+      <div class="bar auto"><button id="ag">🤖 Red</button><button id="au">🤖 Mejoras</button></div>
+      <div class="bar auto" id="autoRow2" hidden><button id="abud">💰</button><button id="ap">🤖 Esporular</button><button id="athr">🎯</button></div>
       <h3>Mejoras</h3><div id="ups"></div>
       <h3>Red fúngica</h3><div id="gens"></div>
       <button class="card" id="prestige"><div class="fill"></div><div class="ico">✨</div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
@@ -141,7 +143,7 @@ const UPS = [
 
 // ====== Estado ======
 const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0 }, spores: NEG, sporesTot: NEG, biome: 0, hueBase: 160, last: Date.now(), allTime: NEG,
-  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false, autoGen: true, autoUp: true }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
+  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false, autoGen: true, autoUp: true, autoPres: false, budget: 0, presThr: 1 }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
 let S = Object.assign(fresh(), JSON.parse(localStorage.getItem('micelio') || 'null') || {});
 S.st = Object.assign(fresh().st, S.st);
 S.cfg = Object.assign(fresh().cfg, S.cfg);
@@ -163,7 +165,7 @@ const TREE = [
   { id: 'toque', n: 'Toque fértil',    i: '✋', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
   { id: 'here',  n: 'Herencia',        i: '🎁', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
   { id: 'sueno', n: 'Sueño profundo',  i: '🌙', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
-  { id: 'auto',  n: 'Instinto fúngico', i: '🤖', d: 'Nv1 compra red sola · Nv2 compra mejoras · Nv3 el doble de rápido', c0: 0, g: L(4), req: 'raiz', dep: 1, max: 3 },
+  { id: 'auto',  n: 'Instinto fúngico', i: '🤖', d: 'Nv1 red sola · Nv2 mejoras · Nv3 ×2 velocidad · Nv4 presupuesto · Nv5 esporular solo · Nv6 instantáneo', c0: 0, g: L(4), req: 'raiz', dep: 1, max: 6 },
   { id: 'hito',  n: 'Fructificación',  i: '🍄', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
   { id: 'veloz', n: 'Esporas veloces', i: '💨', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
   { id: 'pared', n: 'Paredes finas',   i: '🧱', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
@@ -311,7 +313,7 @@ function draw(now, dt) {
   cx.globalCompositeOperation = 'source-over';
   // setas
   for (const m of shrooms) {
-    m.s = Math.min(1, (now - m.b) / 900); const e = 1 - (1 - m.s) ** 3, z = m.z * e / Math.max(.6, cam ** .5) * 1.4;
+    m.s = Math.max(0, Math.min(1, (now - m.b) / 900)); if (!m.s) continue; const e = 1 - (1 - m.s) ** 3, z = m.z * e / Math.max(.6, cam ** .5) * 1.4;
     const sw = Math.sin(now / 900 + m.ph) * .08;
     cx.save(); cx.translate(m.x, m.y); cx.rotate(sw);
     const gl = cx.createRadialGradient(0, -z, 0, 0, -z, z * 2.4);
@@ -398,22 +400,45 @@ const autoBtn = (id, key, lv) => $(id).onclick = () => {
   if (T('auto') < lv) return toast(`🔒 Desbloquea <b>Instinto fúngico ${lv}</b> en el árbol de esporas ✨`);
   S.cfg[key] = !S.cfg[key]; save();
 };
-autoBtn('ag', 'autoGen', 1); autoBtn('au', 'autoUp', 2);
+autoBtn('ag', 'autoGen', 1); autoBtn('au', 'autoUp', 2); autoBtn('ap', 'autoPres', 5);
+const BUDGETS = [1, .5, .25, .1], PRES = [1, 2, 10, 100];
+const cycleBtn = (id, key, lv, n) => $(id).onclick = () => {
+  if (T('auto') < lv) return toast(`🔒 Desbloquea <b>Instinto fúngico ${lv}</b> en el árbol de esporas ✨`);
+  S.cfg[key] = ((S.cfg[key] || 0) + 1) % n; save();
+};
+cycleBtn('abud', 'budget', 4, BUDGETS.length); cycleBtn('athr', 'presThr', 5, PRES.length);
 function autoUI() {
-  [['ag', 'autoGen', 1, 'Red'], ['au', 'autoUp', 2, 'Mejoras']].forEach(([id, key, lv, nm]) => {
-    const b = $(id), on = T('auto') >= lv && S.cfg[key];
-    b.textContent = T('auto') < lv ? `🔒 ${nm} auto` : `🤖 ${nm} auto: ${on ? 'ON' : 'OFF'}`;
-    b.classList.toggle('on', on); b.style.opacity = T('auto') < lv ? .5 : 1;
+  const lv = T('auto');
+  [['ag', 'autoGen', 1, 'Red'], ['au', 'autoUp', 2, 'Mejoras'], ['ap', 'autoPres', 5, 'Esporular']].forEach(([id, key, need, nm]) => {
+    const b = $(id), on = lv >= need && S.cfg[key];
+    b.textContent = lv < need ? `🔒 ${nm}` : `🤖 ${nm}: ${on ? 'ON' : 'OFF'}`;
+    b.classList.toggle('on', on); b.style.opacity = lv < need ? .5 : 1;
   });
+  $('abud').textContent = lv < 4 ? '🔒 Presupuesto' : `💰 Gasta ${BUDGETS[S.cfg.budget || 0] * 100}%`;
+  $('abud').style.opacity = lv < 4 ? .5 : 1;
+  $('athr').textContent = lv < 5 ? '🔒 Umbral' : `🎯 Al ganar ×${PRES[S.cfg.presThr || 0]}`;
+  $('athr').style.opacity = lv < 5 ? .5 : 1;
+  $('autoRow2').hidden = lv < 3; // la 2ª fila aparece cuando ya vas avanzado
 }
 let autoAcc = 0;
 function autoBuy(dt) {
-  if (!T('auto') || (autoAcc += dt) < (T('auto') >= 3 ? .5 : 1)) return; autoAcc = 0;
+  const lv = T('auto');
+  if (!lv || (autoAcc += dt) < (lv >= 6 ? 0 : lv >= 3 ? .5 : 1)) return; autoAcc = 0;
+  // Nv5: esporular automáticamente cuando ganarías ≥ X veces tus esporas totales
+  if (lv >= 5 && S.cfg.autoPres) {
+    const p = pending(), need = S.sporesTot === NEG ? NEG : S.sporesTot + L(PRES[S.cfg.presThr || 0]);
+    if (p > NEG && p >= need) { doPrestige(); return; }
+  }
+  // Nv4: presupuesto. Se aparta lo que no se puede gastar y se devuelve al final
+  const pct = lv >= 4 ? BUDGETS[S.cfg.budget || 0] : 1;
+  const keep = pct < 1 ? S.n + L(1 - pct) : NEG;
+  if (keep > NEG) S.n = lsub(S.n, keep);
   const prev = buyAmt; buyAmt = 'max';
   if (S.cfg.autoGen) { let vis = 0; while ((S.gens[vis] || 0) > 0) vis++;
     for (let k = vis; k >= 0; k--) if (S.n >= bulk(k).cost - 1e-9) genEl(k).onclick(); }
   buyAmt = prev;
-  if (S.cfg.autoUp && T('auto') >= 2) UPS.forEach((u, i) => { if (S.n >= u.c(S.ups[u.id])) upEls[i].onclick(); });
+  if (S.cfg.autoUp && lv >= 2) UPS.forEach((u, i) => { if (S.n >= u.c(S.ups[u.id])) upEls[i].onclick(); });
+  if (keep > NEG) S.n = ladd(S.n, keep);
 }
 var wiping = false;
 $('wipe').onclick = () => {
@@ -446,8 +471,12 @@ function burst(b) { const r = b.getBoundingClientRect(), s = $('stage').getBound
   for (let i = 0; i < 10; i++) parts.push({ x: W / 2 + (Math.random() - .5) * 40, y: H - 10, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, l: 1, h: (S.hueBase + Math.random() * 80) % 360 }); }
 
 $('prestige').onclick = () => {
-  const p = pending(); if (p < 0) return;
+  const p = pending(); if (p === NEG) return;
   if (!confirm(`¿Esporular? Reinicias la red pero ganas ${fmt(p)} esporas (+10% producción cada una, y puedes gastarlas en el árbol de esporas) y viajas a un nuevo bioma.`)) return;
+  doPrestige();
+};
+function doPrestige() {
+  const p = pending(); if (p === NEG) return;
   const st = S.st, runT = (Date.now() - S.runStart) / 1000;
   st.prest++; if (S.tot > st.bestRun) st.bestRun = S.tot; if (st.fastest === null || runT < st.fastest) st.fastest = runT;
   const biome = S.biome + 1;
@@ -456,7 +485,7 @@ $('prestige').onclick = () => {
   if (T('here')) S.n = 1 + 1.5 * T('here');
   genEls.forEach(e => e.remove()); genEls.length = 0; resetNet(); save();
   toast(`✨ Nuevo bioma: <b>${biomeName()}</b>`);
-};
+}
 const biomeName = () => BIOMES[S.biome % BIOMES.length] + (S.biome >= BIOMES.length ? ' ' + roman(Math.floor(S.biome / BIOMES.length) + 1) : '');
 
 function ui() {
