@@ -71,24 +71,49 @@
   .auto button { font-size: 13px; white-space: nowrap; padding: 8px 4px; }
   .opt { padding: 6px 14px; min-width: 96px; color: var(--acc); }
   .row span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---- Estilo ilustrado ---- */
+  :root { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+  .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .ic.s { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 5px; stroke-width: 2; }
+  .ic.big { width: 26px; height: 26px; display: inline-block; vertical-align: -4px; margin-right: 6px; }
+  .ico { color: hsl(var(--h) 75% 74%); background: radial-gradient(circle at 50% 45%, hsl(var(--h) 70% 50% / .22), transparent 72%);
+    border: 1px solid hsl(var(--h) 60% 65% / .28); width: 42px; height: 42px; flex-basis: 42px; }
+  .ico::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1px dashed hsl(var(--h) 60% 65% / .18); }
+  .name { font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: .1px; }
+  #amount { font-family: var(--serif); font-weight: 600; font-size: 38px; }
+  #rate, #biome, #spores { font-style: italic; font-family: var(--serif); font-size: 13px; }
+  #biome .ic, #spores .ic { display: inline-block; }
+  h3 { font-family: var(--serif); font-variant: small-caps; text-transform: none; font-size: 15px; letter-spacing: 2px; font-weight: 600; opacity: .55; }
+  .tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--serif); font-size: 15px; }
+  .tabs button span[data-ic] .ic { width: 18px; height: 18px; stroke-width: 1.7; }
+  .auto button { font-family: var(--serif); font-size: 14px; }
+  .auto em, .opt { font-style: italic; }
+  .auto em { color: var(--acc); }
+  #toast { font-family: var(--serif); font-size: 15px; }
+  .ico .ic { width: 28px; height: 28px; }
+  #dot { top: 4px; right: 4px; }
+  #spav b { font-family: var(--serif); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .row span:first-child { font-family: var(--serif); font-size: 15px; }
+  .cost { font-family: var(--serif); font-style: italic; }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="hud"><div id="amount">0</div><div id="rate">toca para descomponer 🍂</div></div>
+    <div id="hud"><div id="amount">0</div><div id="rate">toca para descomponer</div></div>
     <div id="biome"></div><div id="spores"></div>
   </div>
   <div id="panel">
-    <div class="tabs"><button data-t="red" class="on">🕸️ Red</button><button data-t="arbol">✨ Esporas<span id="dot"></span></button><button data-t="stats">📊 Datos</button><button data-t="cfg">⚙️</button></div>
+    <div class="tabs"><button data-t="red" class="on"><span data-ic="micelio"></span>Red</button><button data-t="arbol"><span data-ic="spora"></span>Esporas<span id="dot"></span></button><button data-t="stats"><span data-ic="datos"></span>Datos</button><button data-t="cfg" aria-label="Ajustes"><span data-ic="ajustes"></span></button></div>
     <div id="t-red">
       <div class="bar"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="max">MÁX</button></div>
-      <div class="bar auto"><button id="ag">🤖 Red</button><button id="au">🤖 Mejoras</button></div>
-      <div class="bar auto" id="autoRow2" hidden><button id="abud">💰</button><button id="ap">🤖 Esporular</button><button id="athr">🎯</button></div>
+      <div class="bar auto"><button id="ag"></button><button id="au"></button></div>
+      <div class="bar auto" id="autoRow2" hidden><button id="abud"></button><button id="ap"></button><button id="athr"></button></div>
       <h3>Mejoras</h3><div id="ups"></div>
       <h3>Red fúngica</h3><div id="gens"></div>
-      <button class="card" id="prestige"><div class="fill"></div><div class="ico">✨</div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
+      <button class="card" id="prestige"><div class="fill"></div><div class="ico" data-ic="spora"></div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
     </div>
     <div id="t-arbol" hidden>
       <div id="spav"></div>
@@ -101,7 +126,7 @@
       <div class="row"><span>Efectos visuales</span><button class="opt" data-k="lowfx">Altos</button></div>
       <div class="row"><span>Números flotantes al tocar</span><button class="opt" data-k="nofloat">Sí</button></div>
       <h3>Zona peligrosa</h3>
-      <button class="card" id="wipe" style="--h:0; border-color: hsl(0 80% 55% / .6)"><div class="ico">🗑️</div><div class="info"><div class="name" style="color:#ff8080">Reiniciar todo</div><div class="sub">Borra absolutamente toda la partida: nutrientes, esporas, árbol, estadísticas y ajustes. No se puede deshacer.</div></div></button>
+      <button class="card" id="wipe" style="--h:0; border-color: hsl(0 80% 55% / .6)"><div class="ico" data-ic="borrar"></div><div class="info"><div class="name" style="color:#ff8080">Reiniciar todo</div><div class="sub">Borra absolutamente toda la partida: nutrientes, esporas, árbol, estadísticas y ajustes. No se puede deshacer.</div></div></button>
     </div>
   </div>
 </div>
@@ -126,19 +151,19 @@ function fmt(l) {
 }
 
 // ====== Contenido (tiers infinitos) ======
-const NAMES = [['Hifa','🧵'],['Micelio','🕸️'],['Rizomorfo','🪢'],['Esclerocio','🫘'],['Seta','🍄'],['Anillo de hadas','💫'],
-  ['Red micorrícica','🌳'],['Bosque simbiótico','🌲'],['Mente colmena','🧠'],['Continente micelial','🗺️'],['Planeta hongo','🪐'],
-  ['Nube de esporas','☁️'],['Nebulosa fúngica','🌌'],['Galaxia micelial','🌀']];
-const tierName = k => k < NAMES.length ? NAMES[k] : ['Estrato ' + roman(k - NAMES.length + 2), '♾️'];
+const NAMES = [['Hifa','hifa'],['Micelio','micelio'],['Rizomorfo','rizo'],['Esclerocio','escle'],['Seta','seta'],['Anillo de hadas','anillo'],
+  ['Red micorrícica','mico'],['Bosque simbiótico','bosque'],['Mente colmena','mente'],['Continente micelial','conti'],['Planeta hongo','planeta'],
+  ['Nube de esporas','nube'],['Nebulosa fúngica','nebu'],['Galaxia micelial','galaxia']];
+const tierName = k => k < NAMES.length ? NAMES[k] : ['Estrato ' + roman(k - NAMES.length + 2), 'estrato'];
 function roman(n) { const v=[1000,900,500,400,100,90,50,40,10,9,5,4,1], s=['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I']; let r=''; v.forEach((x,i)=>{while(n>=x){r+=s[i];n-=x;}}); return r; }
 const gHue = k => (S.hueBase + k * 37) % 360;
 const G = k => ({ c0: 1 + k * 1.75 + k * k * 0.04, lg: L(Math.max(1.03, 1.15 + k * 0.004 - 0.006 * T('pared'))), p0: k * 1.32 - 0.3 });
 const BIOMES = ['Hojarasca', 'Tronco caído', 'Bosque de robles', 'Cueva húmeda', 'Pantano', 'Selva', 'Tundra', 'Ruinas', 'Arrecife', 'Luna', 'Marte', 'Vacío'];
 
 const UPS = [
-  { id: 'enz', n: 'Enzimas', i: '⚗️', d: 'Producción ×1.6', c: l => 2 + l * 1.25 + l * l * 0.02 },
-  { id: 'tap', n: 'Esporangios', i: '👆', d: 'Toque ×2 (+1% de prod/s)', c: l => 1.5 + l * 1.1 },
-  { id: 'sym', n: 'Simbiosis', i: '🤝', d: 'Cada tier potencia al anterior +5%', c: l => 6 + l * 3 },
+  { id: 'enz', n: 'Enzimas', i: 'enz', d: 'Producción ×1.6', c: l => 2 + l * 1.25 + l * l * 0.02 },
+  { id: 'tap', n: 'Esporangios', i: 'spora', d: 'Toque ×2 (+1% de prod/s)', c: l => 1.5 + l * 1.1 },
+  { id: 'sym', n: 'Simbiosis', i: 'simb', d: 'Cada nivel de red potencia al anterior +5%', c: l => 6 + l * 3 },
 ];
 
 // ====== Estado ======
@@ -151,6 +176,48 @@ const fixNeg = o => Object.keys(o).forEach(k => { if (o[k] === null && k !== 'fa
 fixNeg(S); fixNeg(S.st);
 if (S.sporesTot === NEG && S.spores > NEG) S.sporesTot = S.spores; // partidas antiguas
 const T = id => S.tree[id] || 0;
+// ====== Ilustraciones (SVG dibujado a mano, trazo fino estilo guía de campo) ======
+const hexP = (cx, cy, r) => 'M' + [0,1,2,3,4,5].map(i => { const a = Math.PI / 3 * i + Math.PI / 6; return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }).join(' L') + 'Z';
+const dots = (arr, f) => arr.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${f ? 'fill="currentColor" stroke="none"' : ''}/>`).join('');
+const spiral = (arms) => { let s = ''; for (let a = 0; a < arms; a++) { let d = ''; for (let t = 0; t <= 40; t++) { const th = t / 40 * 3.4 + a * Math.PI * 2 / arms, r = 1 + t / 40 * 12; d += (t ? 'L' : 'M') + (16 + r * Math.cos(th)).toFixed(1) + ' ' + (16 + r * Math.sin(th)).toFixed(1); } s += `<path d="${d}"/>`; } return s; };
+const miniShroom = (x, y, s) => `<path d="M${x - 3 * s} ${y} Q${x} ${y - 5 * s} ${x + 3 * s} ${y} Z M${x - .8 * s} ${y} V${y + 3 * s} M${x + .8 * s} ${y} V${y + 3 * s}"/>`;
+const ICONS = {
+  hifa: '<path d="M3 27 C9 23 12 17 16 14 S24 8 29 4 M16 14 C17 18 21 21 24 27 M11 19 C8 16 9 11 6 7 M22 9 C23 6 22 4 20 2"/>' + dots([[29,4,1],[24,27,1],[6,7,1],[20,2,1]], 1),
+  micelio: '<path d="M6 8 L14 13 L24 7 M14 13 L11 22 L20 20 L27 26 M20 20 L24 7 M11 22 L16 28 M14 13 L20 20 M6 8 L4 17 L11 22"/>' + dots([[6,8,1.7],[14,13,1.7],[24,7,1.7],[11,22,1.7],[20,20,1.7],[27,26,1.7],[16,28,1.4],[4,17,1.4]], 1),
+  rizo: '<path d="M8 3 C21 9 3 13 16 16 C29 19 11 23 24 29 M24 3 C11 9 29 13 16 16 C3 19 21 23 8 29"/><path d="M12 8 L20 8 M10 24 L22 24" opacity=".5"/>',
+  escle: '<path d="M9 12 C9 6 17 5 20 8 C25 7 28 13 25 17 C27 22 21 27 16 25 C11 28 5 23 7 18 C4 16 6 12 9 12Z"/>' + dots([[12,13,1],[19,12,.8],[15,19,1.2],[21,19,.8],[11,20,.7]], 1),
+  seta: '<path d="M4 16 C4 6 28 6 28 16 Z M13 16 C13 21 12 25 10 28 H22 C20 25 19 21 19 16 M8 16 L10 18 M12 16 L13 18 M20 16 L19 18 M24 16 L22 18"/>' + dots([[11,11,1.4],[18,9,1.1],[23,12,1]], 1),
+  anillo: '<ellipse cx="16" cy="21" rx="12" ry="5" stroke-dasharray="1.5 2.5"/>' + miniShroom(5, 19, 1) + miniShroom(16, 13, 1.3) + miniShroom(27, 19, 1) + miniShroom(11, 24, .9) + miniShroom(22, 24, .9),
+  mico: '<circle cx="16" cy="9" r="6"/><path d="M16 15 V19 M3 19 H29 M16 19 C14 23 9 23 6 29 M16 19 C18 23 23 23 26 29 M16 19 V29 M10 23 C7 22 5 23 3 25 M22 23 C25 22 27 23 29 25" />' + dots([[6,29,1],[26,29,1],[16,29,1]], 1),
+  bosque: '<path d="M10 3 L4 17 H16 Z M10 17 V21 M22 7 L16 21 H28 Z M22 21 V25 M3 25 H29"/><path d="M10 21 C11 24 14 26 16 27 C18 26 21 26 22 25" stroke-dasharray="1 2"/>',
+  mente: `<path d="${hexP(16, 9, 5)} ${hexP(11.7, 16.5, 5)} ${hexP(20.3, 16.5, 5)} ${hexP(16, 24, 5)}"/>` + dots([[16,9,1.2],[11.7,16.5,1],[20.3,16.5,1],[16,24,1.2]], 1),
+  conti: '<path d="M5 12 C6 7 12 5 15 7 C18 4 25 5 27 10 C30 14 26 18 27 22 C26 27 19 28 16 25 C12 28 6 26 6 21 C3 18 4 14 5 12Z"/><path d="M9 14 C13 15 15 19 20 17 M14 10 C15 13 19 12 22 13 M11 21 C14 21 16 23 20 22" opacity=".6"/>',
+  planeta: '<circle cx="16" cy="16" r="8"/><ellipse cx="16" cy="16" rx="14" ry="4.5" transform="rotate(-20 16 16)"/>' + dots([[13,13,1.2],[18,18,1],[19,12,.7]], 1),
+  nube: dots([[9,14,2.2],[14,10,2.6],[20,11,2.2],[24,15,2],[18,16,2.8],[11,19,2],[16,21,1.6],[22,20,1.4],[6,20,1],[27,10,.9],[26,21,.8],[13,25,.8],[20,25,.7]], 1),
+  nebu: '<path d="M16 16 m-2 0 a2 2 0 1 1 4 0 a5 5 0 1 1 -9 1 a9 9 0 1 1 17 -3 a12 12 0 0 1 -4 10"/>' + dots([[6,6,.8],[26,6,.6],[5,25,.7],[27,25,.9]], 1),
+  galaxia: spiral(2) + dots([[16,16,2]], 1),
+  estrato: '<path d="M3 8 C8 6 12 10 17 8 S26 6 29 8 M3 14 C8 12 12 16 17 14 S26 12 29 14 M3 20 C8 18 12 22 17 20 S26 18 29 20 M3 26 C8 24 12 28 17 26 S26 24 29 26"/>' + dots([[9,11,.7],[22,17,.7],[14,23,.7]], 1),
+  enz: '<path d="M12 3 H20 M14 3 V12 L6 25 C5 27 6 29 9 29 H23 C26 29 27 27 26 25 L18 12 V3 M9 21 H23"/>' + dots([[13,25,1.2],[18,24,.9],[16,17,.8]], 1),
+  spora: '<path d="M16 29 C16 23 15 19 16 14"/><circle cx="16" cy="9" r="5"/>' + dots([[14,8,.8],[17,7,.8],[16,11,.8],[18,10,.6],[24,5,.8],[26,10,.6],[8,5,.7],[6,11,.6]], 1),
+  simb: '<circle cx="12" cy="16" r="7"/><circle cx="20" cy="16" r="7"/><path d="M16 10.3 C15 13 15 19 16 21.7" opacity=".5"/>',
+  raiz: '<path d="M16 16 V6 M16 10 C12 10 9 7 9 4 C13 4 16 7 16 10 M16 12 C20 12 23 9 23 6 C19 6 16 9 16 12 M4 16 H28 M16 16 C15 20 11 21 8 27 M16 16 C17 20 21 21 24 27 M16 16 V28 M12 21 C9 20 7 21 5 23"/>',
+  toque: '<circle cx="16" cy="16" r="2.5" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="12" stroke-dasharray="2 3"/>',
+  here: '<path d="M16 3 C25 10 25 22 16 29 C7 22 7 10 16 3Z M16 7 V25 M16 12 L12 9 M16 17 L20 14 M16 21 L12 18"/>',
+  sueno: '<path d="M20 4 A12 12 0 1 0 28 21 A9.5 9.5 0 0 1 20 4Z"/>' + dots([[6,6,.9],[10,3,.6],[26,9,.7]], 1),
+  auto: '<path d="M27 16 A11 11 0 1 1 23 7.5 M23 3 V8 H28"/>' + miniShroom(16, 16, 1.6),
+  hito: miniShroom(9, 18, 1.6) + miniShroom(18, 12, 2.3) + miniShroom(25, 20, 1.3) + '<path d="M3 26 H29"/>',
+  veloz: dots([[22,10,2],[26,17,1.5],[19,22,1.8],[12,15,1.3]], 0) + '<path d="M3 10 H16 M5 17 H21 M2 22 H13 M6 15 H8" />',
+  pared: '<rect x="4" y="4" width="11" height="11" rx="3.5"/><rect x="17" y="4" width="11" height="11" rx="3.5"/><rect x="4" y="17" width="11" height="11" rx="3.5"/><rect x="17" y="17" width="11" height="11" rx="3.5"/>' + dots([[9.5,9.5,1],[22.5,9.5,1],[9.5,22.5,1],[22.5,22.5,1]], 1),
+  lock: '<rect x="7" y="14" width="18" height="14" rx="3"/><path d="M11 14 V10 A5 5 0 0 1 21 10 V14 M16 20 V23"/>',
+  datos: '<path d="M4 28 H28 M8 28 V18 M14 28 V10 M20 28 V14 M26 28 V5"/>',
+  ajustes: '<path d="M4 9 H28 M4 16 H28 M4 23 H28"/><circle cx="11" cy="9" r="2.6" fill="var(--bg)"/><circle cx="21" cy="16" r="2.6" fill="var(--bg)"/><circle cx="14" cy="23" r="2.6" fill="var(--bg)"/>',
+  hoja: '<path d="M5 27 C5 14 14 5 27 5 C27 18 18 27 5 27Z M5 27 L19 13 M11 21 H17 M14 18 V12"/>',
+  borrar: '<path d="M5 8 H27 M12 8 V5 H20 V8 M8 8 L10 28 H22 L24 8 M14 13 V23 M18 13 V23"/>',
+  luna: '<path d="M20 4 A12 12 0 1 0 28 21 A9.5 9.5 0 0 1 20 4Z"/>',
+};
+const ic = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 32 32" aria-hidden="true">${ICONS[k] || ICONS.estrato}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = ic(e.dataset.ic));
+
 const save = () => { if (typeof wiping !== 'undefined' && wiping) return; S.last = Date.now(); localStorage.setItem('micelio', JSON.stringify(S)); };
 let buyAmt = '1';
 
@@ -161,14 +228,14 @@ const offCap = () => (12 + 12 * T('sueno')) * 3600;
 
 // ====== Árbol de esporas ======
 const TREE = [
-  { id: 'raiz',  n: 'Raíz ancestral',  i: '🌱', d: 'Producción ×2 por nivel',              c0: 0,    g: L(3),   req: null,   dep: 0 },
-  { id: 'toque', n: 'Toque fértil',    i: '✋', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
-  { id: 'here',  n: 'Herencia',        i: '🎁', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
-  { id: 'sueno', n: 'Sueño profundo',  i: '🌙', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
-  { id: 'auto',  n: 'Instinto fúngico', i: '🤖', d: 'Nv1 red sola · Nv2 mejoras · Nv3 ×2 velocidad · Nv4 presupuesto · Nv5 esporular solo · Nv6 instantáneo', c0: 0, g: L(4), req: 'raiz', dep: 1, max: 6 },
-  { id: 'hito',  n: 'Fructificación',  i: '🍄', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
-  { id: 'veloz', n: 'Esporas veloces', i: '💨', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
-  { id: 'pared', n: 'Paredes finas',   i: '🧱', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
+  { id: 'raiz',  n: 'Raíz ancestral',  i: 'raiz', d: 'Producción ×2 por nivel',              c0: 0,    g: L(3),   req: null,   dep: 0 },
+  { id: 'toque', n: 'Toque fértil',    i: 'toque', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
+  { id: 'here',  n: 'Herencia',        i: 'here', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
+  { id: 'sueno', n: 'Sueño profundo',  i: 'sueno', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
+  { id: 'auto',  n: 'Instinto fúngico', i: 'auto', d: 'Nv1 red sola · Nv2 mejoras · Nv3 ×2 velocidad · Nv4 presupuesto · Nv5 esporular solo · Nv6 instantáneo', c0: 0, g: L(4), req: 'raiz', dep: 1, max: 6 },
+  { id: 'hito',  n: 'Fructificación',  i: 'hito', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
+  { id: 'veloz', n: 'Esporas veloces', i: 'veloz', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
+  { id: 'pared', n: 'Paredes finas',   i: 'pared', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
 ];
 const treeCost = t => t.c0 + T(t.id) * t.g;
 function genRate(k) {
@@ -198,7 +265,7 @@ const pending = () => { const l = (S.tot - 7) / 2; return l < 0 ? NEG : l + T('v
 {
   const dt = Math.min((Date.now() - S.last) / 1000, offCap());
   const r = totalRate();
-  if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); setTimeout(() => toast('🌙 Mientras no estabas:<br><b>+' + fmt(g) + '</b> nutrientes'), 600); }
+  if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); setTimeout(() => toast('Mientras no estabas<br><b>+' + fmt(g) + '</b> nutrientes'), 600); }
 }
 
 // ====== Canvas: la red de micelio ======
@@ -346,7 +413,7 @@ document.querySelectorAll('.bar:not(.auto) button').forEach(b => b.onclick = () 
 let tt; function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
 
 function card(el, h, icon) { el.className = 'card'; el.style.setProperty('--h', h);
-  el.innerHTML = `<div class="fill"></div><div class="ico">${icon}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
+  el.innerHTML = `<div class="fill"></div><div class="ico">${ic(icon)}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
 let tab = 'red';
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); tab = b.dataset.t;
@@ -355,7 +422,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 const treeEls = TREE.map(t => {
   const b = card(document.createElement('button'), 0, t.i); b.classList.add('node'); b.setAttribute('style', `--d:${t.dep}`); b.querySelector('.ms').remove();
   b.onclick = () => {
-    if (t.req && !T(t.req)) return toast(`🔒 Necesitas <b>${TREE.find(x => x.id === t.req).n}</b>`);
+    if (t.req && !T(t.req)) return toast(`Necesitas <b>${TREE.find(x => x.id === t.req).n}</b>`);
     if (t.max && T(t.id) >= t.max) return;
     const c = treeCost(t); if (S.spores < c - 1e-9) return;
     S.spores = lsub(S.spores, Math.min(c, S.spores)); S.tree[t.id] = T(t.id) + 1;
@@ -364,14 +431,14 @@ const treeEls = TREE.map(t => {
   $('tree').appendChild(b); return b;
 });
 function treeUI() {
-  $('spav').innerHTML = `<b>✨ ${fmt(S.spores)}</b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} (por las ${fmt(S.sporesTot)} ganadas en total)</small>`;
+  $('spav').innerHTML = `<b>${ic('spora', 'big')}${fmt(S.spores)}</b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} (por las ${fmt(S.sporesTot)} ganadas en total)</small>`;
   TREE.forEach((t, i) => {
     const b = treeEls[i], lv = T(t.id), c = treeCost(t), locked = t.req && !T(t.req), maxed = t.max && lv >= t.max, ok = !locked && !maxed && S.spores >= c - 1e-9;
     b.style.setProperty('--h', (300 + i * 23) % 360);
-    b.querySelector('.name').textContent = locked ? '🔒 ' + t.n : t.n;
+    b.querySelector('.name').innerHTML = locked ? ic('lock', 's') + t.n : t.n;
     b.querySelector('.sub').textContent = t.d;
     b.querySelector('.own').textContent = lv + (t.max ? '/' + t.max : '');
-    b.querySelector('.cost').textContent = maxed ? 'MÁX' : '✨ ' + fmt(c);
+    b.querySelector('.cost').textContent = maxed ? 'máximo' : fmt(c) + (c === 0 ? ' espora' : ' esporas');
     b.classList.toggle('ok', ok); b.classList.toggle('no', !ok);
     b.querySelector('.fill').style.width = locked || maxed ? '0' : Math.min(100, 10 ** (S.spores - c) * 100) + '%';
   });
@@ -380,14 +447,14 @@ const dur = s => { s = Math.floor(s); const d = Math.floor(s / 86400), h = Math.
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
 function statsUI() {
   const st = S.st, rows = [
-    ['🍂 Nutrientes este bioma', fmt(S.tot)], ['🌍 Nutrientes en total', fmt(ladd(S.allTime, S.tot))],
-    ['⚡ Producción actual', fmt(totalRate()) + ' /s'], ['🏆 Mejor producción', fmt(st.best) + ' /s'],
-    ['👆 Toques', st.taps.toLocaleString('es')], ['🕸️ Niveles de red comprados', st.bought.toLocaleString('es')],
-    ['🍄 Setas brotadas', st.shrooms.toLocaleString('es')], ['✨ Esporulaciones', st.prest],
-    ['✨ Esporas ganadas en total', fmt(S.sporesTot)], ['🗺️ Bioma actual', biomeName()],
-    ['⏱️ Tiempo en este bioma', dur((Date.now() - S.runStart) / 1000)], ['🚀 Bioma más rápido', st.fastest === null ? '—' : dur(st.fastest)],
-    ['🌟 Mejor bioma', fmt(st.bestRun) + ' nutrientes'], ['🎮 Tiempo jugado', dur(st.time)],
-    ['📅 Jugando desde', new Date(st.start).toLocaleDateString('es')],
+    ['Nutrientes este bioma', fmt(S.tot)], ['Nutrientes en total', fmt(ladd(S.allTime, S.tot))],
+    ['Producción actual', fmt(totalRate()) + ' /s'], ['Mejor producción', fmt(st.best) + ' /s'],
+    ['Toques', st.taps.toLocaleString('es')], ['Niveles de red comprados', st.bought.toLocaleString('es')],
+    ['Setas brotadas', st.shrooms.toLocaleString('es')], ['Esporulaciones', st.prest],
+    ['Esporas ganadas en total', fmt(S.sporesTot)], ['Bioma actual', biomeName()],
+    ['Tiempo en este bioma', dur((Date.now() - S.runStart) / 1000)], ['Bioma más rápido', st.fastest === null ? '—' : dur(st.fastest)],
+    ['Mejor bioma', fmt(st.bestRun) + ' nutrientes'], ['Tiempo jugado', dur(st.time)],
+    ['Jugando desde', new Date(st.start).toLocaleDateString('es')],
   ];
   $('stats').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${a}</span><span>${b}</span></div>`).join('');
 }
@@ -397,13 +464,13 @@ document.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.cfg[b.datas
 cfgUI();
 // ====== Compra automática (se desbloquea con Instinto fúngico) ======
 const autoBtn = (id, key, lv) => $(id).onclick = () => {
-  if (T('auto') < lv) return toast(`🔒 Desbloquea <b>Instinto fúngico ${lv}</b> en el árbol de esporas ✨`);
+  if (T('auto') < lv) return toast(`Desbloquea <b>Instinto fúngico ${lv}</b><br>en el árbol de esporas`);
   S.cfg[key] = !S.cfg[key]; save();
 };
 autoBtn('ag', 'autoGen', 1); autoBtn('au', 'autoUp', 2); autoBtn('ap', 'autoPres', 5);
 const BUDGETS = [1, .5, .25, .1], PRES = [1, 2, 10, 100];
 const cycleBtn = (id, key, lv, n) => $(id).onclick = () => {
-  if (T('auto') < lv) return toast(`🔒 Desbloquea <b>Instinto fúngico ${lv}</b> en el árbol de esporas ✨`);
+  if (T('auto') < lv) return toast(`Desbloquea <b>Instinto fúngico ${lv}</b><br>en el árbol de esporas`);
   S.cfg[key] = ((S.cfg[key] || 0) + 1) % n; save();
 };
 cycleBtn('abud', 'budget', 4, BUDGETS.length); cycleBtn('athr', 'presThr', 5, PRES.length);
@@ -411,12 +478,12 @@ function autoUI() {
   const lv = T('auto');
   [['ag', 'autoGen', 1, 'Red'], ['au', 'autoUp', 2, 'Mejoras'], ['ap', 'autoPres', 5, 'Esporular']].forEach(([id, key, need, nm]) => {
     const b = $(id), on = lv >= need && S.cfg[key];
-    b.textContent = lv < need ? `🔒 ${nm}` : `🤖 ${nm}: ${on ? 'ON' : 'OFF'}`;
+    b.innerHTML = lv < need ? ic('lock', 's') + nm : `${ic('auto', 's')}${nm} <em>${on ? 'sí' : 'no'}</em>`;
     b.classList.toggle('on', on); b.style.opacity = lv < need ? .5 : 1;
   });
-  $('abud').textContent = lv < 4 ? '🔒 Presupuesto' : `💰 Gasta ${BUDGETS[S.cfg.budget || 0] * 100}%`;
+  $('abud').innerHTML = lv < 4 ? ic('lock', 's') + 'Presupuesto' : `Gasta <em>${BUDGETS[S.cfg.budget || 0] * 100}%</em>`;
   $('abud').style.opacity = lv < 4 ? .5 : 1;
-  $('athr').textContent = lv < 5 ? '🔒 Umbral' : `🎯 Al ganar ×${PRES[S.cfg.presThr || 0]}`;
+  $('athr').innerHTML = lv < 5 ? ic('lock', 's') + 'Umbral' : `Al ganar <em>×${PRES[S.cfg.presThr || 0]}</em>`;
   $('athr').style.opacity = lv < 5 ? .5 : 1;
   $('autoRow2').hidden = lv < 3; // la 2ª fila aparece cuando ya vas avanzado
 }
@@ -451,16 +518,16 @@ const upEls = UPS.map((u, i) => { const b = card(document.createElement('button'
 const genEls = [];
 function genEl(k) {
   if (genEls[k]) return genEls[k];
-  const [nm, ic] = tierName(k), b = card(document.createElement('button'), 0, ic);
+  const [nm, icKey] = tierName(k), b = card(document.createElement('button'), 0, icKey);
   b.onclick = () => {
     const { cnt, cost } = bulk(k);
     if (S.n >= cost - 1e-9) {
       const before = S.gens[k] || 0;
       S.n = lsub(S.n, Math.min(cost, S.n)); S.gens[k] = before + cnt; S.st.bought += cnt;
       const ms = Math.floor(S.gens[k] / 25) - Math.floor(before / 25);
-      if (!before) { toast(`${ic} <b>${nm}</b> desbloqueado`); for (let i = 0; i < 6; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); }
+      if (!before) { toast(`<b>${nm}</b><br>desbloqueado`); for (let i = 0; i < 6; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); }
       for (let i = 0; i < Math.min(ms, 5); i++) sprout(k);
-      if (ms) toast(`🍄 ${nm} ×2 producción (${Math.floor(S.gens[k] / 25) * 25})`);
+      if (ms) toast(`${nm}: producción ×2 (${Math.floor(S.gens[k] / 25) * 25})`);
       if (Math.random() < .25) sprout(k);
       grow(cnt * 2); burst(b);
     }
@@ -484,7 +551,7 @@ function doPrestige() {
     allTime: ladd(S.allTime, S.tot), tree: S.tree, st, cfg: S.cfg });
   if (T('here')) S.n = 1 + 1.5 * T('here');
   genEls.forEach(e => e.remove()); genEls.length = 0; resetNet(); save();
-  toast(`✨ Nuevo bioma: <b>${biomeName()}</b>`);
+  toast(`Nuevo bioma<br><b>${biomeName()}</b>`);
 }
 const biomeName = () => BIOMES[S.biome % BIOMES.length] + (S.biome >= BIOMES.length ? ' ' + roman(Math.floor(S.biome / BIOMES.length) + 1) : '');
 
@@ -492,8 +559,8 @@ function ui() {
   document.documentElement.style.setProperty('--hue', S.hueBase);
   $('amount').textContent = fmt(S.n);
   const r = totalRate(); if (r > NEG) $('rate').textContent = fmt(r) + ' /s  ·  toque ' + fmt(tapVal());
-  $('biome').textContent = '🌍 ' + biomeName();
-  $('spores').textContent = S.spores > NEG ? '✨ ' + fmt(S.spores) + ' esporas (×' + fmt(sporeMult()) + ')' : '';
+  $('biome').innerHTML = ic('hoja', 's') + biomeName();
+  $('spores').innerHTML = S.sporesTot > NEG ? ic('spora', 's') + fmt(S.spores) + ' esporas · ×' + fmt(sporeMult()) : '';
   UPS.forEach((u, i) => { const b = upEls[i], c = u.c(S.ups[u.id]), ok = S.n >= c;
     b.querySelector('.name').textContent = u.n; b.querySelector('.sub').textContent = u.d;
     b.querySelector('.own').textContent = S.ups[u.id]; b.querySelector('.cost').textContent = fmt(c);
@@ -538,7 +605,7 @@ function loop(now) {
 S.gens.forEach((n, k) => { if (n) for (let i = 0; i < 3; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); });
 grow(Math.min(MAXSEG, S.gens.reduce((a, b) => a + b, 0) * 6 + S.taps * 3));
 for (let i = 0; i < Math.min(30, S.gens.reduce((a, b, k) => a + Math.floor(b / 25), 0)); i++) sprout(i % Math.max(1, S.gens.length));
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const dt = Math.min((Date.now() - S.last) / 1000, offCap()), r = totalRate(); if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); toast('🌙 +' + fmt(g) + ' mientras no estabas'); } } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const dt = Math.min((Date.now() - S.last) / 1000, offCap()), r = totalRate(); if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); toast('Mientras no estabas<br><b>+' + fmt(g) + '</b> nutrientes'); } } });
 addEventListener('pagehide', save);
 requestAnimationFrame(loop);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
