@@ -53,6 +53,22 @@
     transition: all .35s; pointer-events: none; z-index: 9; text-align: center; max-width: 85%; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   .locked .name { letter-spacing: 2px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 10px; background: rgba(255,255,255,.04); border-radius: 14px; padding: 3px; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 9px 2px; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: .55; position: relative; }
+  .tabs button.on { background: rgba(255,255,255,.09); opacity: 1; }
+  #dot { position: absolute; top: 6px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #ff7ac6; box-shadow: 0 0 8px #ff7ac6; display: none; }
+  #spav { text-align: center; padding: 14px 0 6px; }
+  #spav b { font-size: 28px; color: #ffc6e6; text-shadow: 0 0 16px rgba(255,120,200,.6); display: block; }
+  #spav small { opacity: .55; font-size: 12px; }
+  .node { margin-left: calc(var(--d) * 22px); width: calc(100% - var(--d) * 22px); position: relative; overflow: visible; }
+  .node .fill { border-radius: 12px; overflow: hidden; }
+  .node::before { content: ''; position: absolute; left: -12px; top: -8px; bottom: 50%; width: 10px; border-left: 2px solid hsl(var(--h) 70% 60% / .35); border-bottom: 2px solid hsl(var(--h) 70% 60% / .35); border-bottom-left-radius: 8px; }
+  .node[style*="--d:0"]::before { display: none; }
+  .row { display: flex; justify-content: space-between; padding: 11px 6px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .row span:first-child { opacity: .65; }
+  .row { align-items: center; }
+  .opt { padding: 6px 14px; min-width: 96px; color: var(--acc); }
+  .row span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -63,10 +79,26 @@
     <div id="biome"></div><div id="spores"></div>
   </div>
   <div id="panel">
-    <div class="bar"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="max">MÁX</button></div>
-    <h3>Mejoras</h3><div id="ups"></div>
-    <h3>Red fúngica</h3><div id="gens"></div>
-    <button class="card" id="prestige"><div class="fill"></div><div class="ico">✨</div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
+    <div class="tabs"><button data-t="red" class="on">🕸️ Red</button><button data-t="arbol">✨ Esporas<span id="dot"></span></button><button data-t="stats">📊 Datos</button><button data-t="cfg">⚙️</button></div>
+    <div id="t-red">
+      <div class="bar"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="max">MÁX</button></div>
+      <h3>Mejoras</h3><div id="ups"></div>
+      <h3>Red fúngica</h3><div id="gens"></div>
+      <button class="card" id="prestige"><div class="fill"></div><div class="ico">✨</div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
+    </div>
+    <div id="t-arbol" hidden>
+      <div id="spav"></div>
+      <div id="tree"></div>
+    </div>
+    <div id="t-stats" hidden><div id="stats"></div></div>
+    <div id="t-cfg" hidden>
+      <h3>Ajustes</h3>
+      <div class="row"><span>Notación de números</span><button class="opt" data-k="sci">Sufijos</button></div>
+      <div class="row"><span>Efectos visuales</span><button class="opt" data-k="lowfx">Altos</button></div>
+      <div class="row"><span>Números flotantes al tocar</span><button class="opt" data-k="nofloat">Sí</button></div>
+      <h3>Zona peligrosa</h3>
+      <button class="card" id="wipe" style="--h:0; border-color: hsl(0 80% 55% / .6)"><div class="ico">🗑️</div><div class="info"><div class="name" style="color:#ff8080">Reiniciar todo</div><div class="sub">Borra absolutamente toda la partida: nutrientes, esporas, árbol, estadísticas y ajustes. No se puede deshacer.</div></div></button>
+    </div>
   </div>
 </div>
 <div id="toast"></div>
@@ -81,6 +113,7 @@ function fmt(l) {
   if (l < 3) return Math.floor(10 ** l + 1e-9).toString();
   const e = Math.floor(l / 3), m = 10 ** (l - e * 3);
   const ms = m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(1) : m.toFixed(2);
+  if (S.cfg.sci && l >= 6) { const E = Math.floor(l); return (10 ** (l - E)).toFixed(2) + 'e' + E; }
   if (e < SUF.length) return ms + SUF[e];
   let i = e - SUF.length, s = '', len = 2, span = 26 * 26;
   while (i >= span) { i -= span; len++; span *= 26; }
@@ -95,7 +128,7 @@ const NAMES = [['Hifa','🧵'],['Micelio','🕸️'],['Rizomorfo','🪢'],['Escl
 const tierName = k => k < NAMES.length ? NAMES[k] : ['Estrato ' + roman(k - NAMES.length + 2), '♾️'];
 function roman(n) { const v=[1000,900,500,400,100,90,50,40,10,9,5,4,1], s=['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I']; let r=''; v.forEach((x,i)=>{while(n>=x){r+=s[i];n-=x;}}); return r; }
 const gHue = k => (S.hueBase + k * 37) % 360;
-const G = k => ({ c0: 1 + k * 1.75 + k * k * 0.04, lg: L(1.15 + k * 0.004), p0: k * 1.32 - 0.3 });
+const G = k => ({ c0: 1 + k * 1.75 + k * k * 0.04, lg: L(Math.max(1.03, 1.15 + k * 0.004 - 0.006 * T('pared'))), p0: k * 1.32 - 0.3 });
 const BIOMES = ['Hojarasca', 'Tronco caído', 'Bosque de robles', 'Cueva húmeda', 'Pantano', 'Selva', 'Tundra', 'Ruinas', 'Arrecife', 'Luna', 'Marte', 'Vacío'];
 
 const UPS = [
@@ -105,21 +138,41 @@ const UPS = [
 ];
 
 // ====== Estado ======
-const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0 }, spores: NEG, biome: 0, hueBase: 160, last: Date.now(), allTime: NEG });
+const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0 }, spores: NEG, sporesTot: NEG, biome: 0, hueBase: 160, last: Date.now(), allTime: NEG,
+  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
 let S = Object.assign(fresh(), JSON.parse(localStorage.getItem('micelio') || 'null') || {});
-['n','tot','spores','allTime'].forEach(k => { if (S[k] === null) S[k] = NEG; });
-const save = () => { S.last = Date.now(); localStorage.setItem('micelio', JSON.stringify(S)); };
+S.st = Object.assign(fresh().st, S.st);
+S.cfg = Object.assign(fresh().cfg, S.cfg);
+const fixNeg = o => Object.keys(o).forEach(k => { if (o[k] === null && k !== 'fastest') o[k] = NEG; });
+fixNeg(S); fixNeg(S.st);
+if (S.sporesTot === NEG && S.spores > NEG) S.sporesTot = S.spores; // partidas antiguas
+const T = id => S.tree[id] || 0;
+const save = () => { if (typeof wiping !== 'undefined' && wiping) return; S.last = Date.now(); localStorage.setItem('micelio', JSON.stringify(S)); };
 let buyAmt = '1';
 
-const sporeMult = () => L(1 + 0.1 * 10 ** Math.min(S.spores, 300)) + Math.max(0, S.spores - 300);
-const globalMult = () => S.ups.enz * L(1.6) + sporeMult();
+// el bonus pasivo depende de las esporas TOTALES ganadas: gastarlas en el árbol no penaliza
+const sporeMult = () => L(1 + 0.1 * 10 ** Math.min(S.sporesTot, 300)) + Math.max(0, S.sporesTot - 300);
+const globalMult = () => S.ups.enz * L(1.6) + sporeMult() + T('raiz') * L(2);
+const offCap = () => (12 + 12 * T('sueno')) * 3600;
+
+// ====== Árbol de esporas ======
+const TREE = [
+  { id: 'raiz',  n: 'Raíz ancestral',  i: '🌱', d: 'Producción ×2 por nivel',              c0: 0,    g: L(3),   req: null,   dep: 0 },
+  { id: 'toque', n: 'Toque fértil',    i: '✋', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
+  { id: 'here',  n: 'Herencia',        i: '🎁', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
+  { id: 'sueno', n: 'Sueño profundo',  i: '🌙', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
+  { id: 'hito',  n: 'Fructificación',  i: '🍄', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
+  { id: 'veloz', n: 'Esporas veloces', i: '💨', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
+  { id: 'pared', n: 'Paredes finas',   i: '🧱', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
+];
+const treeCost = t => t.c0 + T(t.id) * t.g;
 function genRate(k) {
   const n = S.gens[k] || 0; if (!n) return NEG;
   const g = G(k), above = S.gens.slice(k + 1).filter(x => x > 0).length;
-  return L(n) + g.p0 + Math.floor(n / 25) * L(2) + globalMult() + S.ups.sym * L(1 + 0.05 * above) * 3;
+  return L(n) + g.p0 + Math.floor(n / 25) * L(2 + 0.5 * T('hito')) + globalMult() + S.ups.sym * L(1 + 0.05 * above) * 3;
 }
 const totalRate = () => S.gens.reduce((a, _, k) => ladd(a, genRate(k)), NEG);
-const tapVal = () => ladd(S.ups.tap * L(2) + sporeMult(), totalRate() + L(0.01) + (S.ups.tap ? 0 : NEG));
+const tapVal = () => ladd(S.ups.tap * L(2) + T('toque') * L(3) + sporeMult(), totalRate() + L(0.01) + (S.ups.tap ? 0 : NEG));
 const genCost = (k, n) => G(k).c0 + n * G(k).lg;
 function bulk(k) {
   const own = S.gens[k] || 0, g = G(k);
@@ -134,11 +187,11 @@ function bulk(k) {
   if (!isFinite(cost)) cost = genCost(k, own + cnt - 1) + L(10 ** g.lg / (10 ** g.lg - 1));
   return { cnt, cost };
 }
-const pending = () => { const l = (S.tot - 7) / 2; return l < 0 ? NEG : l; }; // sqrt(tot/1e7)
+const pending = () => { const l = (S.tot - 7) / 2; return l < 0 ? NEG : l + T('veloz') * L(1.5); }; // sqrt(tot/1e7)
 
 // ====== Offline ======
 {
-  const dt = Math.min((Date.now() - S.last) / 1000, 12 * 3600);
+  const dt = Math.min((Date.now() - S.last) / 1000, offCap());
   const r = totalRate();
   if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); setTimeout(() => toast('🌙 Mientras no estabas:<br><b>+' + fmt(g) + '</b> nutrientes'), 600); }
 }
@@ -180,16 +233,17 @@ function sprout(k) {
   const s = segs[segs.length - 1 - ((Math.random() * Math.min(400, segs.length)) | 0)];
   shrooms.push({ x: s.x2, y: s.y2, s: 0, z: 4 + Math.random() * 5 + Math.min(k, 10) * .8, h: gHue(k), b: performance.now(), ph: Math.random() * 6 });
   if (shrooms.length > 45) shrooms.shift();
+  S.st.shrooms++;
 }
 
 // ====== Toques ======
 function toWorld(px, py) { return [(px - W / 2) / cam, (py - H * .56) / cam]; }
 cv.addEventListener('pointerdown', e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const v = tapVal(); S.n = ladd(S.n, v); S.tot = ladd(S.tot, v);
+  const v = tapVal(); S.n = ladd(S.n, v); S.tot = ladd(S.tot, v); S.taps++; S.st.taps++;
   ripples.push({ x, y, r: 0, a: 1 });
-  floats.push({ x, y, t: '+' + fmt(v), a: 1 });
-  for (let i = 0; i < 14; i++) { const an = Math.random() * 6.28, sp = 1 + Math.random() * 3.5; parts.push({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 1, l: 1, h: (S.hueBase + Math.random() * 60) % 360 }); }
+  if (!S.cfg.nofloat) floats.push({ x, y, t: '+' + fmt(v), a: 1 });
+  for (let i = 0; i < (S.cfg.lowfx ? 4 : 14); i++) { const an = Math.random() * 6.28, sp = 1 + Math.random() * 3.5; parts.push({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 1, l: 1, h: (S.hueBase + Math.random() * 60) % 360 }); }
   grow(3);
   const [wx, wy] = toWorld(x, y);
   let best = null, bd = 1e9; for (let i = Math.max(0, segs.length - 800); i < segs.length; i++) { const s = segs[i], d = (s.x2 - wx) ** 2 + (s.y2 - wy) ** 2; if (d < bd) { bd = d; best = i; } }
@@ -201,9 +255,9 @@ cv.addEventListener('pointerdown', e => {
 let growAcc = 0;
 function draw(now, dt) {
   const r = totalRate(), owned = S.gens.reduce((a, b) => a + b, 0);
-  growAcc += dt * Math.min(80, 1.5 + Math.sqrt(owned) * 2 + Math.max(0, r) * 1.5);
+  if (owned > 0) growAcc += dt * Math.min(80, Math.sqrt(owned) * 2 + Math.max(0, r) * 1.5);
   if (growAcc >= 1) { grow(growAcc | 0); growAcc -= growAcc | 0; }
-  if (segs.length && Math.random() < dt * Math.min(30, 1 + owned * .3)) {
+  if (owned > 0 && segs.length && Math.random() < dt * Math.min(S.cfg.lowfx ? 4 : 30,1 + owned * .3)) {
     const i = Math.max(0, segs.length - 1 - ((Math.random() * segs.length) | 0));
     pulses.push({ i, f: 0, h: gHue(segs[i].t) });
   }
@@ -224,7 +278,7 @@ function draw(now, dt) {
   for (const t in groups) {
     const h = gHue(+t), arr = groups[t];
     cx.beginPath(); for (const s of arr) { cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); }
-    cx.strokeStyle = `hsla(${h},90%,55%,.10)`; cx.lineWidth = 5 / cam ** .3; cx.stroke();
+    if (!S.cfg.lowfx) { cx.strokeStyle = `hsla(${h},90%,55%,.10)`; cx.lineWidth = 5 / cam ** .3; cx.stroke(); }
     cx.strokeStyle = `hsla(${h},85%,70%,.55)`; cx.lineWidth = 1.1 / cam ** .3; cx.stroke();
   }
   // segmentos recién nacidos brillan
@@ -288,6 +342,60 @@ let tt; function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.a
 
 function card(el, h, icon) { el.className = 'card'; el.style.setProperty('--h', h);
   el.innerHTML = `<div class="fill"></div><div class="ico">${icon}</div><div class="info"><div class="name"></div><div class="sub"></div><div class="ms"><i></i></div></div><div class="right"><div class="own"></div><div class="cost"></div></div>`; return el; }
+let tab = 'red';
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); tab = b.dataset.t;
+  ['red', 'arbol', 'stats', 'cfg'].forEach(t => $('t-' + t).hidden = t !== tab); ui();
+});
+const treeEls = TREE.map(t => {
+  const b = card(document.createElement('button'), 0, t.i); b.classList.add('node'); b.setAttribute('style', `--d:${t.dep}`); b.querySelector('.ms').remove();
+  b.onclick = () => {
+    if (t.req && !T(t.req)) return toast(`🔒 Necesitas <b>${TREE.find(x => x.id === t.req).n}</b>`);
+    if (t.max && T(t.id) >= t.max) return;
+    const c = treeCost(t); if (S.spores < c - 1e-9) return;
+    S.spores = lsub(S.spores, Math.min(c, S.spores)); S.tree[t.id] = T(t.id) + 1;
+    toast(`${t.i} <b>${t.n}</b> nivel ${T(t.id)}`); burst(b); for (let i = 0; i < 3; i++) sprout(0); save();
+  };
+  $('tree').appendChild(b); return b;
+});
+function treeUI() {
+  $('spav').innerHTML = `<b>✨ ${fmt(S.spores)}</b><small>esporas disponibles · bonus pasivo ×${fmt(sporeMult())} (por las ${fmt(S.sporesTot)} ganadas en total)</small>`;
+  TREE.forEach((t, i) => {
+    const b = treeEls[i], lv = T(t.id), c = treeCost(t), locked = t.req && !T(t.req), maxed = t.max && lv >= t.max, ok = !locked && !maxed && S.spores >= c - 1e-9;
+    b.style.setProperty('--h', (300 + i * 23) % 360);
+    b.querySelector('.name').textContent = locked ? '🔒 ' + t.n : t.n;
+    b.querySelector('.sub').textContent = t.d;
+    b.querySelector('.own').textContent = lv + (t.max ? '/' + t.max : '');
+    b.querySelector('.cost').textContent = maxed ? 'MÁX' : '✨ ' + fmt(c);
+    b.classList.toggle('ok', ok); b.classList.toggle('no', !ok);
+    b.querySelector('.fill').style.width = locked || maxed ? '0' : Math.min(100, 10 ** (S.spores - c) * 100) + '%';
+  });
+}
+const dur = s => { s = Math.floor(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
+function statsUI() {
+  const st = S.st, rows = [
+    ['🍂 Nutrientes este bioma', fmt(S.tot)], ['🌍 Nutrientes en total', fmt(ladd(S.allTime, S.tot))],
+    ['⚡ Producción actual', fmt(totalRate()) + ' /s'], ['🏆 Mejor producción', fmt(st.best) + ' /s'],
+    ['👆 Toques', st.taps.toLocaleString('es')], ['🕸️ Niveles de red comprados', st.bought.toLocaleString('es')],
+    ['🍄 Setas brotadas', st.shrooms.toLocaleString('es')], ['✨ Esporulaciones', st.prest],
+    ['✨ Esporas ganadas en total', fmt(S.sporesTot)], ['🗺️ Bioma actual', biomeName()],
+    ['⏱️ Tiempo en este bioma', dur((Date.now() - S.runStart) / 1000)], ['🚀 Bioma más rápido', st.fastest === null ? '—' : dur(st.fastest)],
+    ['🌟 Mejor bioma', fmt(st.bestRun) + ' nutrientes'], ['🎮 Tiempo jugado', dur(st.time)],
+    ['📅 Jugando desde', new Date(st.start).toLocaleDateString('es')],
+  ];
+  $('stats').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${a}</span><span>${b}</span></div>`).join('');
+}
+const OPT = { sci: ['Sufijos', 'Científica'], lowfx: ['Altos', 'Bajos'], nofloat: ['Sí', 'No'] };
+function cfgUI() { document.querySelectorAll('.opt').forEach(b => b.textContent = OPT[b.dataset.k][+S.cfg[b.dataset.k]]); }
+document.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.cfg[b.dataset.k] = !S.cfg[b.dataset.k]; cfgUI(); save(); });
+cfgUI();
+var wiping = false;
+$('wipe').onclick = () => {
+  if (!confirm('¿Borrar TODA la partida? Perderás nutrientes, esporas, árbol, estadísticas y ajustes.')) return;
+  if (!confirm('Última confirmación: esto no se puede deshacer. ¿Borrar todo?')) return;
+  wiping = true; localStorage.removeItem('micelio'); location.reload();
+};
 const upEls = UPS.map((u, i) => { const b = card(document.createElement('button'), (S.hueBase + 180 + i * 40) % 360, u.i); b.querySelector('.ms').remove();
   b.onclick = () => { const c = u.c(S.ups[u.id]); if (S.n >= c) { S.n = lsub(S.n, c); S.ups[u.id]++; burst(b); } }; $('ups').appendChild(b); return b; });
 const genEls = [];
@@ -298,7 +406,7 @@ function genEl(k) {
     const { cnt, cost } = bulk(k);
     if (S.n >= cost - 1e-9) {
       const before = S.gens[k] || 0;
-      S.n = lsub(S.n, Math.min(cost, S.n)); S.gens[k] = before + cnt;
+      S.n = lsub(S.n, Math.min(cost, S.n)); S.gens[k] = before + cnt; S.st.bought += cnt;
       const ms = Math.floor(S.gens[k] / 25) - Math.floor(before / 25);
       if (!before) { toast(`${ic} <b>${nm}</b> desbloqueado`); for (let i = 0; i < 6; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); }
       for (let i = 0; i < Math.min(ms, 5); i++) sprout(k);
@@ -314,9 +422,13 @@ function burst(b) { const r = b.getBoundingClientRect(), s = $('stage').getBound
 
 $('prestige').onclick = () => {
   const p = pending(); if (p < 0) return;
-  if (!confirm(`¿Esporular? Reinicias la red pero ganas ${fmt(p)} esporas (+10% producción cada una) y viajas a un nuevo bioma.`)) return;
-  const sp = ladd(S.spores, p), biome = S.biome + 1, at = ladd(S.allTime, S.tot);
-  S = Object.assign(fresh(), { spores: sp, biome, hueBase: (160 + biome * 67) % 360, allTime: at });
+  if (!confirm(`¿Esporular? Reinicias la red pero ganas ${fmt(p)} esporas (+10% producción cada una, y puedes gastarlas en el árbol de esporas) y viajas a un nuevo bioma.`)) return;
+  const st = S.st, runT = (Date.now() - S.runStart) / 1000;
+  st.prest++; if (S.tot > st.bestRun) st.bestRun = S.tot; if (st.fastest === null || runT < st.fastest) st.fastest = runT;
+  const biome = S.biome + 1;
+  S = Object.assign(fresh(), { spores: ladd(S.spores, p), sporesTot: ladd(S.sporesTot, p), biome, hueBase: (160 + biome * 67) % 360,
+    allTime: ladd(S.allTime, S.tot), tree: S.tree, st, cfg: S.cfg });
+  if (T('here')) S.n = 1 + 1.5 * T('here');
   genEls.forEach(e => e.remove()); genEls.length = 0; resetNet(); save();
   toast(`✨ Nuevo bioma: <b>${biomeName()}</b>`);
 };
@@ -347,6 +459,9 @@ function ui() {
     b.classList.toggle('ok', ok); b.classList.toggle('no', !ok);
     b.querySelector('.fill').style.width = Math.min(100, 10 ** (S.n - cost) * 100) + '%';
   }
+  $('dot').style.display = TREE.some(t => (!t.req || T(t.req)) && !(t.max && T(t.id) >= t.max) && S.spores >= treeCost(t) - 1e-9) ? 'block' : 'none';
+  if (tab === 'arbol') treeUI();
+  if (tab === 'stats') statsUI();
   const p = pending();
   $('psub').textContent = p > NEG ? `Ganarías ${fmt(p)} esporas · nuevo bioma` : `Necesitas ${fmt(7)} nutrientes totales`;
   $('prestige').classList.toggle('ok', p > NEG); $('prestige').classList.toggle('no', p === NEG);
@@ -357,6 +472,7 @@ let last = performance.now(), uiAcc = 0, saveAcc = 0;
 function loop(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const r = totalRate(); if (r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); }
+  S.st.time += dt; if (r > S.st.best) S.st.best = r;
   draw(now, dt);
   if ((uiAcc += dt) > .1) { uiAcc = 0; ui(); }
   if ((saveAcc += dt) > 5) { saveAcc = 0; save(); }
@@ -364,9 +480,9 @@ function loop(now) {
 }
 // regenerar la red al cargar según lo que ya tienes
 S.gens.forEach((n, k) => { if (n) for (let i = 0; i < 3; i++) tips.push({ x: 0, y: 0, a: Math.random() * 6.28, p: -1, t: k, d: 0 }); });
-grow(Math.min(MAXSEG, 40 + S.gens.reduce((a, b) => a + b, 0) * 6));
+grow(Math.min(MAXSEG, S.gens.reduce((a, b) => a + b, 0) * 6 + S.taps * 3));
 for (let i = 0; i < Math.min(30, S.gens.reduce((a, b, k) => a + Math.floor(b / 25), 0)); i++) sprout(i % Math.max(1, S.gens.length));
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const dt = Math.min((Date.now() - S.last) / 1000, 12 * 3600), r = totalRate(); if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); toast('🌙 +' + fmt(g) + ' mientras no estabas'); } } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const dt = Math.min((Date.now() - S.last) / 1000, offCap()), r = totalRate(); if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); toast('🌙 +' + fmt(g) + ' mientras no estabas'); } } });
 addEventListener('pagehide', save);
 requestAnimationFrame(loop);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
