@@ -273,6 +273,7 @@
       <div class="row"><span>Efectos visuales</span><button class="opt" data-k="lowfx">Altos</button></div>
       <div class="row"><span>Números flotantes al tocar</span><button class="opt" data-k="nofloat">Sí</button></div>
       <div class="row"><span>Ahorro de batería</span><button class="opt" data-k="eco">Sí</button></div>
+      <div class="row"><span>Versión</span><span>14</span></div>
       <h3>Zona peligrosa</h3>
       <button class="card" id="wipe" style="--h:0; border-color: hsl(0 80% 55% / .6)"><div class="ico" data-ic="borrar"></div><div class="info"><div class="name" style="color:#ff8080">Reiniciar todo</div><div class="sub">Borra absolutamente toda la partida: nutrientes, esporas, árbol, estadísticas y ajustes. No se puede deshacer.</div></div></button>
     </div>
@@ -1102,7 +1103,7 @@ for (let i = 0; i < Math.min(30, S.gens.reduce((a, b, k) => a + Math.floor(b / 2
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { const dt = Math.min((Date.now() - S.last) / 1000, offCap()), r = totalRate(); if (dt > 30 && r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); toast('Mientras no estabas<br><b>+' + fmt(g) + '</b> nutrientes'); } } });
 addEventListener('pagehide', save);
 requestAnimationFrame(loop);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 </script>
 </body>
 </html>
