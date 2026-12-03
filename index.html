@@ -67,6 +67,7 @@
   .row { display: flex; justify-content: space-between; padding: 11px 6px; border-bottom: 1px solid var(--line); font-size: 14px; }
   .row span:first-child { opacity: .65; }
   .row { align-items: center; }
+  .auto button { font-size: 13px; white-space: nowrap; padding: 8px 4px; }
   .opt { padding: 6px 14px; min-width: 96px; color: var(--acc); }
   .row span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
 </style>
@@ -82,6 +83,7 @@
     <div class="tabs"><button data-t="red" class="on">🕸️ Red</button><button data-t="arbol">✨ Esporas<span id="dot"></span></button><button data-t="stats">📊 Datos</button><button data-t="cfg">⚙️</button></div>
     <div id="t-red">
       <div class="bar"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button><button data-b="max">MÁX</button></div>
+      <div class="bar auto"><button id="ag">🤖 Red auto</button><button id="au">🤖 Mejoras auto</button></div>
       <h3>Mejoras</h3><div id="ups"></div>
       <h3>Red fúngica</h3><div id="gens"></div>
       <button class="card" id="prestige"><div class="fill"></div><div class="ico">✨</div><div class="info"><div class="name">Esporular</div><div class="sub" id="psub"></div></div></button>
@@ -139,7 +141,7 @@ const UPS = [
 
 // ====== Estado ======
 const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0 }, spores: NEG, sporesTot: NEG, biome: 0, hueBase: 160, last: Date.now(), allTime: NEG,
-  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
+  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false, autoGen: true, autoUp: true }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
 let S = Object.assign(fresh(), JSON.parse(localStorage.getItem('micelio') || 'null') || {});
 S.st = Object.assign(fresh().st, S.st);
 S.cfg = Object.assign(fresh().cfg, S.cfg);
@@ -161,6 +163,7 @@ const TREE = [
   { id: 'toque', n: 'Toque fértil',    i: '✋', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
   { id: 'here',  n: 'Herencia',        i: '🎁', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
   { id: 'sueno', n: 'Sueño profundo',  i: '🌙', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
+  { id: 'auto',  n: 'Instinto fúngico', i: '🤖', d: 'Nv1 compra red sola · Nv2 compra mejoras · Nv3 el doble de rápido', c0: 0, g: L(4), req: 'raiz', dep: 1, max: 3 },
   { id: 'hito',  n: 'Fructificación',  i: '🍄', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
   { id: 'veloz', n: 'Esporas veloces', i: '💨', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
   { id: 'pared', n: 'Paredes finas',   i: '🧱', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
@@ -337,7 +340,7 @@ function draw(now, dt) {
 
 // ====== UI ======
 const $ = id => document.getElementById(id);
-document.querySelectorAll('.bar button').forEach(b => b.onclick = () => { document.querySelectorAll('.bar button').forEach(x => x.classList.remove('on')); b.classList.add('on'); buyAmt = b.dataset.b; });
+document.querySelectorAll('.bar:not(.auto) button').forEach(b => b.onclick = () => { document.querySelectorAll('.bar:not(.auto) button').forEach(x => x.classList.remove('on')); b.classList.add('on'); buyAmt = b.dataset.b; });
 let tt; function toast(h) { const t = $('toast'); t.innerHTML = h; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800); }
 
 function card(el, h, icon) { el.className = 'card'; el.style.setProperty('--h', h);
@@ -390,6 +393,28 @@ const OPT = { sci: ['Sufijos', 'Científica'], lowfx: ['Altos', 'Bajos'], nofloa
 function cfgUI() { document.querySelectorAll('.opt').forEach(b => b.textContent = OPT[b.dataset.k][+S.cfg[b.dataset.k]]); }
 document.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.cfg[b.dataset.k] = !S.cfg[b.dataset.k]; cfgUI(); save(); });
 cfgUI();
+// ====== Compra automática (se desbloquea con Instinto fúngico) ======
+const autoBtn = (id, key, lv) => $(id).onclick = () => {
+  if (T('auto') < lv) return toast(`🔒 Desbloquea <b>Instinto fúngico ${lv}</b> en el árbol de esporas ✨`);
+  S.cfg[key] = !S.cfg[key]; save();
+};
+autoBtn('ag', 'autoGen', 1); autoBtn('au', 'autoUp', 2);
+function autoUI() {
+  [['ag', 'autoGen', 1, 'Red'], ['au', 'autoUp', 2, 'Mejoras']].forEach(([id, key, lv, nm]) => {
+    const b = $(id), on = T('auto') >= lv && S.cfg[key];
+    b.textContent = T('auto') < lv ? `🔒 ${nm} auto` : `🤖 ${nm} auto: ${on ? 'ON' : 'OFF'}`;
+    b.classList.toggle('on', on); b.style.opacity = T('auto') < lv ? .5 : 1;
+  });
+}
+let autoAcc = 0;
+function autoBuy(dt) {
+  if (!T('auto') || (autoAcc += dt) < (T('auto') >= 3 ? .5 : 1)) return; autoAcc = 0;
+  const prev = buyAmt; buyAmt = 'max';
+  if (S.cfg.autoGen) { let vis = 0; while ((S.gens[vis] || 0) > 0) vis++;
+    for (let k = vis; k >= 0; k--) if (S.n >= bulk(k).cost - 1e-9) genEl(k).onclick(); }
+  buyAmt = prev;
+  if (S.cfg.autoUp && T('auto') >= 2) UPS.forEach((u, i) => { if (S.n >= u.c(S.ups[u.id])) upEls[i].onclick(); });
+}
 var wiping = false;
 $('wipe').onclick = () => {
   if (!confirm('¿Borrar TODA la partida? Perderás nutrientes, esporas, árbol, estadísticas y ajustes.')) return;
@@ -460,6 +485,7 @@ function ui() {
     b.querySelector('.fill').style.width = Math.min(100, 10 ** (S.n - cost) * 100) + '%';
   }
   $('dot').style.display = TREE.some(t => (!t.req || T(t.req)) && !(t.max && T(t.id) >= t.max) && S.spores >= treeCost(t) - 1e-9) ? 'block' : 'none';
+  autoUI();
   if (tab === 'arbol') treeUI();
   if (tab === 'stats') statsUI();
   const p = pending();
@@ -473,6 +499,7 @@ function loop(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const r = totalRate(); if (r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); }
   S.st.time += dt; if (r > S.st.best) S.st.best = r;
+  autoBuy(dt);
   draw(now, dt);
   if ((uiAcc += dt) > .1) { uiAcc = 0; ui(); }
   if ((saveAcc += dt) > 5) { saveAcc = 0; save(); }
