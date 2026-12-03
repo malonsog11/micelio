@@ -308,6 +308,153 @@ function sprout(k) {
   S.st.shrooms++;
 }
 
+// ====== Fondos ilustrados por bioma (corte del suelo, pintado una vez y cacheado) ======
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pick = (R, a) => a[(R() * a.length) | 0];
+let bgC = null, bgKey = '', GY = 0;
+const INK = 'rgba(255,236,210,.13)';
+function waveY(R) { const p1 = R() * 6, p2 = R() * 6, f1 = .008 + R() * .01, f2 = .03 + R() * .02; return (x, y, a) => y + Math.sin(x * f1 + p1) * a + Math.sin(x * f2 + p2) * a * .35; }
+function layer(g, R, y, amp, fill, ink = INK) {
+  const w = waveY(R); g.beginPath(); g.moveTo(-5, H + 5);
+  for (let x = -5; x <= W + 10; x += 6) g.lineTo(x, w(x, y, amp));
+  g.lineTo(W + 10, H + 5); g.closePath(); g.fillStyle = fill; g.fill();
+  if (ink) { g.beginPath(); for (let x = -5; x <= W + 10; x += 6) g[x < 0 ? 'moveTo' : 'lineTo'](x, w(x, y, amp)); g.strokeStyle = ink; g.lineWidth = 1; g.stroke(); }
+}
+function strata(g, R, top, cols, amp = 6) { cols.forEach((c, i) => layer(g, R, top + (H - top) * i / cols.length, i ? amp : amp * .6, c)); }
+function sky(g, a, b, h = GY + 20) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, W, h); }
+function blob(g, R, x, y, rx, ry, fill, ink = INK) {
+  g.beginPath(); const n = 9; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, k = .75 + R() * .3; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k); }
+  g.closePath(); g.fillStyle = fill; g.fill(); if (ink) { g.strokeStyle = ink; g.lineWidth = 1; g.stroke(); }
+}
+function stones(g, R, n, y0, fills) { for (let i = 0; i < n; i++) { const s = 3 + R() * 9; blob(g, R, R() * W, y0 + R() * (H - y0), s * 1.3, s, pick(R, fills)); } }
+function leafAt(g, x, y, s, a, fill, ink = 'rgba(255,225,180,.22)') {
+  g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .55, s, 0); g.quadraticCurveTo(0, s * .55, -s, 0);
+  g.fillStyle = fill; g.fill(); g.strokeStyle = ink; g.lineWidth = .8; g.stroke(); g.beginPath(); g.moveTo(-s * .9, 0); g.lineTo(s * .8, 0); g.stroke(); g.restore();
+}
+function root(g, R, x, y, a, len, w, col) {
+  if (len < 6 || w < .3) return; const nx = x + Math.cos(a) * len, ny = y + Math.sin(a) * len;
+  g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .4) * len * .5, y + Math.sin(a + .4) * len * .5, nx, ny); g.strokeStyle = col; g.lineWidth = w; g.stroke();
+  root(g, R, nx, ny, a + (R() - .5) * .8, len * .78, w * .72, col); if (R() < .45) root(g, R, nx, ny, a + (R() < .5 ? -.7 : .7), len * .6, w * .55, col);
+}
+function roots(g, R, n, col, w = 2.2) { for (let i = 0; i < n; i++) root(g, R, R() * W, GY + R() * 8, Math.PI / 2 + (R() - .5) * .9, 18 + R() * 22, w * (.6 + R() * .6), col); }
+function stars(g, R, n, h) { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(230,235,255,${.15 + R() * .5})`; g.beginPath(); g.arc(R() * W, R() * h, R() * 1.1 + .2, 0, 6.28); g.fill(); } }
+function shroomAt(g, x, y, s, cap) { g.fillStyle = '#5b5246'; g.fillRect(x - s * .15, y - s, s * .3, s); g.beginPath(); g.ellipse(x, y - s, s * .7, s * .5, 0, Math.PI, 0); g.fillStyle = cap; g.fill(); g.strokeStyle = INK; g.stroke(); }
+
+const BIOME_ART = [
+  // 0 Hojarasca: suelo de bosque cubierto de hojas
+  (g, R) => { sky(g, '#11140f', '#1b1a12'); strata(g, R, GY + 6, ['#2a1f16', '#231a12', '#1c150f', '#15100b']); roots(g, R, 6, 'rgba(150,110,70,.22)');
+    stones(g, R, 16, GY + 40, ['#2c251e', '#262019', '#30281f']);
+    for (let i = 0; i < 90; i++) leafAt(g, R() * W, GY - 4 + R() * 16 + (i < 30 ? -4 : 0), 5 + R() * 7, R() * 6.28, pick(R, ['#4a2f1a', '#5a3a1c', '#3d2a18', '#6b4420', '#4b3a1a'])); },
+  // 1 Tronco caído con musgo y setitas
+  (g, R) => { sky(g, '#10160f', '#171610'); strata(g, R, GY + 8, ['#261f18', '#201a14', '#19140f', '#130f0b']); roots(g, R, 4, 'rgba(150,110,70,.2)');
+    const ly = GY - 18, lx = W * .72; g.fillStyle = '#3a2a1c'; g.beginPath(); g.moveTo(-10, ly - 20); g.lineTo(lx, ly - 22); g.lineTo(lx, ly + 18); g.lineTo(-10, ly + 18); g.fill(); g.strokeStyle = INK; g.stroke();
+    for (let i = 0; i < 14; i++) { const x = R() * lx; g.beginPath(); g.moveTo(x, ly - 18); g.bezierCurveTo(x + 10, ly - 5, x - 6, ly + 5, x + 8, ly + 16); g.stroke(); }
+    g.beginPath(); g.ellipse(lx, ly - 2, 12, 20, 0, 0, 6.28); g.fillStyle = '#6b5236'; g.fill(); g.stroke();
+    for (let r = 3; r < 20; r += 3.5) { g.beginPath(); g.ellipse(lx, ly - 2, r * .6, r, 0, 0, 6.28); g.strokeStyle = 'rgba(40,25,10,.5)'; g.stroke(); }
+    for (let i = 0; i < 30; i++) blob(g, R, R() * lx, ly - 21 + R() * 4, 6 + R() * 6, 3 + R() * 2, pick(R, ['#2f4a24', '#3a5a2a', '#28401f']), null);
+    for (let i = 0; i < 5; i++) shroomAt(g, 20 + R() * (lx - 40), ly - 21, 6 + R() * 5, pick(R, ['#8a5a3a', '#a0623a']));
+    stones(g, R, 12, GY + 40, ['#2c251e', '#262019']); },
+  // 2 Bosque de robles: troncos y grandes raíces
+  (g, R) => { sky(g, '#111611', '#1a1812'); strata(g, R, GY + 6, ['#29211a', '#221b15', '#1b1510', '#15110c']);
+    for (let i = 0; i < 3; i++) { const x = W * (.15 + i * .35) + (R() - .5) * 30, w = 26 + R() * 14;
+      g.fillStyle = '#2a2219'; g.fillRect(x - w / 2, -5, w, GY + 10); g.strokeStyle = INK;
+      for (let j = 0; j < 5; j++) { g.beginPath(); g.moveTo(x - w / 2 + R() * w, 0); g.lineTo(x - w / 2 + R() * w, GY); g.stroke(); }
+      for (let j = 0; j < 4; j++) root(g, R, x + (R() - .5) * w, GY + 4, Math.PI / 2 + (R() - .5) * 1.6, 26 + R() * 14, 5 + R() * 3, 'rgba(70,52,35,.85)'); }
+    for (let i = 0; i < 9; i++) { const x = R() * W, y = GY + 30 + R() * (H - GY - 40); g.beginPath(); g.ellipse(x, y, 3.5, 5, R(), 0, 6.28); g.fillStyle = '#5a4128'; g.fill(); g.strokeStyle = INK; g.stroke(); }
+    for (let i = 0; i < 40; i++) leafAt(g, R() * W, GY + R() * 6, 4 + R() * 4, R() * 6.28, pick(R, ['#3d4a22', '#4a3a1a', '#55401c'])); },
+  // 3 Cueva húmeda: estalactitas y cristales
+  (g, R) => { g.fillStyle = '#121318'; g.fillRect(0, 0, W, H); strata(g, R, GY * .5, ['#17181e', '#1a1b22', '#16171c', '#131419'], 10);
+    g.fillStyle = '#0d0e12'; g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= W; x += 14 + R() * 14) { g.lineTo(x, 8 + R() * 10); g.lineTo(x + 6, 20 + R() * 38); } g.lineTo(W, 0); g.fill(); g.strokeStyle = INK; g.stroke();
+    for (let i = 0; i < 14; i++) { const x = R() * W, y = GY + 20 + R() * (H - GY - 30), s = 3 + R() * 5; g.beginPath(); g.moveTo(x, y - s * 2); g.lineTo(x + s, y); g.lineTo(x, y + s * .6); g.lineTo(x - s, y); g.closePath(); g.fillStyle = 'rgba(90,200,220,.16)'; g.fill(); g.strokeStyle = 'rgba(140,230,255,.3)'; g.stroke(); }
+    stones(g, R, 20, GY, ['#1d1e25', '#22232b']); },
+  // 4 Pantano: agua turbia, juncos y barro
+  (g, R) => { sky(g, '#0e1517', '#121c1a'); strata(g, R, GY + 14, ['#1f2418', '#1a1f15', '#151a11', '#11150e']);
+    g.fillStyle = 'rgba(30,60,52,.75)'; g.fillRect(0, GY - 10, W, 24); g.strokeStyle = 'rgba(160,220,200,.15)';
+    for (let i = 0; i < 18; i++) { const x = R() * W, y = GY - 6 + R() * 16; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + R() * 20, y); g.stroke(); }
+    for (let i = 0; i < 26; i++) { const x = R() * W, h = 20 + R() * 40; g.strokeStyle = '#3a4a2a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, GY); g.quadraticCurveTo(x + 3, GY - h / 2, x + (R() - .5) * 8, GY - h); g.stroke();
+      if (R() < .35) { g.fillStyle = '#4a3020'; g.beginPath(); g.ellipse(x, GY - h * .8, 2, 5, 0, 0, 6.28); g.fill(); } }
+    g.lineWidth = 1; roots(g, R, 5, 'rgba(90,110,70,.2)'); },
+  // 5 Selva: helechos, tierra roja, raíces densas
+  (g, R) => { sky(g, '#0c160f', '#101c12'); strata(g, R, GY + 6, ['#2e1a14', '#271611', '#20120e', '#190e0b']); roots(g, R, 12, 'rgba(160,90,60,.22)', 2.6);
+    for (let i = 0; i < 9; i++) { const x = R() * W, a = -Math.PI / 2 + (R() - .5) * 1.4, len = 30 + R() * 30; g.strokeStyle = '#1f3a22'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(x, GY); const ex = x + Math.cos(a) * len, ey = GY + Math.sin(a) * len; g.lineTo(ex, ey); g.stroke();
+      for (let t = .2; t < 1; t += .12) { const px = x + (ex - x) * t, py = GY + (ey - GY) * t, s = (1 - t) * 9 + 2; leafAt(g, px, py, s, a - 1.2, '#24442a', 'rgba(180,255,190,.12)'); leafAt(g, px, py, s, a + 1.2, '#24442a', 'rgba(180,255,190,.12)'); } }
+    g.lineWidth = 1; stones(g, R, 10, GY + 40, ['#3a2018', '#2f1a14']); },
+  // 6 Tundra: nieve, permafrost y cristales de hielo
+  (g, R) => { sky(g, '#121824', '#1a2230'); strata(g, R, GY + 4, ['#3b4756', '#1f2834', '#1a222d', '#151c25']);
+    for (let i = 0; i < 16; i++) { const x = R() * W, y = GY + 30 + R() * (H - GY - 40), r = 3 + R() * 4; g.strokeStyle = 'rgba(190,220,255,.25)'; g.beginPath();
+      for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
+    for (let i = 0; i < 5; i++) { const x = R() * W, h = 10 + R() * 18; g.fillStyle = '#26303c'; g.beginPath(); g.moveTo(x - 14, GY + 2); g.lineTo(x, GY - h); g.lineTo(x + 16, GY + 2); g.fill(); g.strokeStyle = INK; g.stroke(); }
+    stones(g, R, 12, GY + 40, ['#232c38', '#2a3441']); },
+  // 7 Ruinas: columnas rotas y ladrillos enterrados
+  (g, R) => { sky(g, '#17140f', '#1e1a14'); strata(g, R, GY + 6, ['#2a241c', '#231e17', '#1c1813', '#16130f']);
+    for (let i = 0; i < 2; i++) { const x = W * (.2 + i * .55), w = 22, h = 30 + R() * 30; g.fillStyle = '#3a342a'; g.fillRect(x - w / 2, GY - h, w, h + 6); g.strokeStyle = INK;
+      for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x + k * 6, GY - h); g.lineTo(x + k * 6, GY); g.stroke(); }
+      g.beginPath(); g.moveTo(x - w / 2, GY - h); g.lineTo(x - 3, GY - h - 8); g.lineTo(x + 4, GY - h - 2); g.lineTo(x + w / 2, GY - h - 6); g.stroke(); }
+    for (let p = 0; p < 4; p++) { const bx = R() * W, by = GY + 40 + R() * (H - GY - 70); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      if (R() < .25) continue; g.fillStyle = pick(R, ['#3b2e22', '#43342a', '#352a20']); const x = bx + c * 15 + (r % 2) * 7, y = by + r * 8; g.fillRect(x, y, 14, 7); g.strokeStyle = INK; g.strokeRect(x, y, 14, 7); } }
+    stones(g, R, 10, GY + 40, ['#2e2820', '#353024']); },
+  // 8 Arrecife: bajo el agua, corales y arena
+  (g, R) => { sky(g, '#0b2030', '#0d2a36'); strata(g, R, GY + 8, ['#2c2a22', '#25231d', '#1f1d18', '#191713']);
+    for (let i = 0; i < 7; i++) { const x = R() * W; const br = (x0, y0, a, l, d) => { if (d > 4) return; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); br(x1, y1, a - .45, l * .75, d + 1); br(x1, y1, a + .45, l * .75, d + 1); };
+      g.strokeStyle = pick(R, ['#7a3a4c', '#8a4a3a', '#6a3a6a']); g.lineWidth = 2.5; br(x, GY + 4, -Math.PI / 2, 10 + R() * 6, 0); }
+    for (let i = 0; i < 8; i++) { const x = R() * W; g.strokeStyle = '#2a5a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, GY + 4); for (let y = 0; y < 50; y += 5) g.lineTo(x + Math.sin(y * .25 + i) * 4, GY + 4 - y); g.stroke(); }
+    g.lineWidth = 1; for (let i = 0; i < 10; i++) { const x = R() * W, y = GY + 30 + R() * (H - GY - 40); g.beginPath(); g.arc(x, y, 4, Math.PI, 0); g.fillStyle = '#5a4a3a'; g.fill(); g.strokeStyle = INK; g.stroke(); } },
+  // 9 Luna: regolito, cráteres, la Tierra en el cielo
+  (g, R) => { sky(g, '#050508', '#0b0b10'); stars(g, R, 70, GY);
+    g.beginPath(); g.arc(W * .82, GY * .45, 11, 0, 6.28); g.fillStyle = '#2a4a7a'; g.fill(); blob(g, R, W * .82 - 3, GY * .45 - 2, 5, 4, '#3a6a3a', null);
+    strata(g, R, GY + 6, ['#2a2a2e', '#232327', '#1d1d21', '#17171b'], 4);
+    for (let i = 0; i < 12; i++) { const x = R() * W, y = i < 5 ? GY + 4 : GY + 20 + R() * (H - GY - 30), r = 4 + R() * 12; g.beginPath(); g.ellipse(x, y, r, r * .35, 0, 0, 6.28); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.stroke(); } },
+  // 10 Marte: óxido, rocas y un sol pálido
+  (g, R) => { sky(g, '#2a1812', '#21140f'); g.beginPath(); g.arc(W * .2, GY * .4, 7, 0, 6.28); g.fillStyle = 'rgba(255,230,200,.35)'; g.fill();
+    for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(70,35,22,.8)'; g.beginPath(); const x = R() * W; g.moveTo(x - 60, GY + 2); g.quadraticCurveTo(x, GY - 25 - R() * 15, x + 70, GY + 2); g.fill(); }
+    strata(g, R, GY + 4, ['#3a1f15', '#30190f', '#28150d', '#20110a']); stones(g, R, 22, GY, ['#4a2a1c', '#3d2216', '#552f1f']); },
+  // 11 Vacío: estrellas, nebulosa y rocas flotantes
+  (g, R) => { g.fillStyle = '#040409'; g.fillRect(0, 0, W, H); stars(g, R, 160, H);
+    for (let i = 0; i < 3; i++) { const x = R() * W, y = R() * H, r = 80 + R() * 80, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `hsla(${R() * 360},70%,40%,.14)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    for (let i = 0; i < 6; i++) blob(g, R, R() * W, R() * H, 5 + R() * 12, 4 + R() * 8, '#1a1a24'); },
+];
+const AMBIENT = ['leaf', 'leaf', 'leaf', 'drop', 'bubble', 'firefly', 'snow', 'dust', 'bubble', 'twinkle', 'dust', 'twinkle'];
+let amb = [];
+function buildBg() {
+  GY = H * .2; const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR; const g = c.getContext('2d'); g.scale(DPR, DPR);
+  g.fillStyle = '#07060c'; g.fillRect(0, 0, W, H); const R = rng(S.biome * 977 + 13);
+  BIOME_ART[S.biome % BIOME_ART.length](g, R);
+  // viñeta + sombra arriba (legibilidad de la cifra) y abajo (unión con el panel)
+  const v = g.createRadialGradient(W / 2, H * .56, Math.min(W, H) * .2, W / 2, H * .56, Math.max(W, H) * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.3)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const t = g.createLinearGradient(0, 0, 0, H); t.addColorStop(0, 'rgba(5,4,8,.4)'); t.addColorStop(.12, 'rgba(5,4,8,0)'); t.addColorStop(.85, 'rgba(5,4,8,0)'); t.addColorStop(1, 'rgba(5,4,8,.6)');
+  g.fillStyle = t; g.fillRect(0, 0, W, H);
+  bgC = c; amb = [];
+}
+function drawBg(dt) {
+  const key = S.biome + ':' + W + ':' + H; if (key !== bgKey) { bgKey = key; buildBg(); }
+  cx.drawImage(bgC, 0, 0, W, H);
+  const type = AMBIENT[S.biome % AMBIENT.length], cap = S.cfg.lowfx ? 8 : 30;
+  if (amb.length < cap && Math.random() < dt * (type === 'dust' || type === 'twinkle' ? 6 : 2.5)) {
+    const p = { t: type, x: Math.random() * W, y: 0, l: 1, ph: Math.random() * 6, r: Math.random() * 6 };
+    if (type === 'leaf' || type === 'snow') p.y = -8;
+    else if (type === 'drop') p.y = 20 + Math.random() * 30;
+    else if (type === 'bubble') p.y = H + 5;
+    else p.y = Math.random() * H;
+    p.end = type === 'leaf' ? GY + Math.random() * 12 : type === 'drop' ? GY + Math.random() * H * .6 : type === 'bubble' ? (S.biome % 12 === 4 ? GY : -10) : H + 10;
+    amb.push(p);
+  }
+  for (let i = amb.length - 1; i >= 0; i--) {
+    const p = amb[i]; p.ph += dt;
+    if (p.t === 'leaf') { p.y += dt * 16; p.x += Math.sin(p.ph * 1.6) * dt * 22; p.r += dt * 1.2; if (p.y >= p.end) { p.y = p.end; p.l -= dt * .25; } leafAt(cx, p.x, p.y, 4, p.r, `rgba(110,70,35,${.7 * p.l})`, `rgba(255,220,170,${.25 * p.l})`); }
+    else if (p.t === 'snow') { p.y += dt * 20; p.x += Math.sin(p.ph) * dt * 10; cx.fillStyle = 'rgba(220,235,255,.55)'; cx.beginPath(); cx.arc(p.x, p.y, 1.4, 0, 6.28); cx.fill(); if (p.y > H) p.l = 0; }
+    else if (p.t === 'drop') { p.y += dt * (40 + p.ph * 120); cx.strokeStyle = 'rgba(150,210,255,.45)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(p.x, p.y - 5); cx.lineTo(p.x, p.y); cx.stroke(); if (p.y > p.end) p.l = 0; }
+    else if (p.t === 'bubble') { p.y -= dt * 22; p.x += Math.sin(p.ph * 2) * dt * 8; cx.strokeStyle = 'rgba(180,230,255,.35)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(p.x, p.y, 2 + p.r * .3, 0, 6.28); cx.stroke(); if (p.y < p.end) p.l = 0; }
+    else if (p.t === 'firefly') { p.l -= dt * .2; p.x += Math.cos(p.ph * .9 + p.r) * dt * 14; p.y += Math.sin(p.ph * 1.3) * dt * 10; const a = p.l * (.5 + .5 * Math.sin(p.ph * 4));
+      const gr = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 7); gr.addColorStop(0, `rgba(220,255,140,${a})`); gr.addColorStop(1, 'rgba(220,255,140,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(p.x, p.y, 7, 0, 6.28); cx.fill(); }
+    else if (p.t === 'dust') { p.l -= dt * .15; p.x += dt * 18; p.y += Math.sin(p.ph) * dt * 4; cx.fillStyle = `rgba(230,180,140,${.35 * p.l})`; cx.beginPath(); cx.arc(p.x, p.y, 1, 0, 6.28); cx.fill(); }
+    else if (p.t === 'twinkle') { p.l -= dt * .4; const a = Math.sin(p.l * Math.PI) * .9; cx.fillStyle = `rgba(235,240,255,${a})`; cx.beginPath(); cx.arc(p.x, p.y, 1.2, 0, 6.28); cx.fill();
+      cx.strokeStyle = `rgba(235,240,255,${a * .5})`; cx.lineWidth = .6; cx.beginPath(); cx.moveTo(p.x - 4, p.y); cx.lineTo(p.x + 4, p.y); cx.moveTo(p.x, p.y - 4); cx.lineTo(p.x, p.y + 4); cx.stroke(); }
+    if (p.l <= 0 || p.x > W + 20) amb.splice(i, 1);
+  }
+}
+
 // ====== Toques ======
 function toWorld(px, py) { return [(px - W / 2) / cam, (py - H * .56) / cam]; }
 cv.addEventListener('pointerdown', e => {
@@ -337,9 +484,9 @@ function draw(now, dt) {
   cam += (target - cam) * Math.min(1, dt * 1.5);
 
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  cx.fillStyle = 'rgba(7,6,12,1)'; cx.fillRect(0, 0, W, H);
+  drawBg(dt);
   const bg = cx.createRadialGradient(W / 2, H * .56, 0, W / 2, H * .56, Math.max(W, H) * .7);
-  bg.addColorStop(0, `hsla(${S.hueBase},60%,18%,.55)`); bg.addColorStop(1, 'rgba(0,0,0,0)');
+  bg.addColorStop(0, `hsla(${S.hueBase},60%,25%,.22)`); bg.addColorStop(1, 'rgba(0,0,0,0)');
   cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
 
   cx.save(); cx.translate(W / 2, H * .56); cx.scale(cam, cam);
