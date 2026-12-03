@@ -236,6 +236,13 @@
   .lvls li.next b { border-color: hsl(var(--h) 100% 75%); color: hsl(var(--h) 100% 80%); animation: ping2 1.6s ease-in-out infinite; }
   @keyframes ping2 { 50% { box-shadow: 0 0 0 4px hsl(var(--h) 100% 70% / .25); } }
   .lvls li em { font-size: 11px; font-variant: small-caps; letter-spacing: 1px; color: hsl(var(--h) 100% 78%); }
+  .lvls li.more span { font-style: italic; }
+  .lvls li.more:not(.got) b { border-style: dashed; }
+
+  /* Ahorro de batería: sin animaciones infinitas que obligan a repintar (sombras, pulsos, flujo) */
+  .eco #prestige.ok, .eco .tnode.ok::after, .eco #tdeco i, .eco .lk.flow, .eco .lvls li.next b, .eco .tnode.sel .tring .bg { animation: none !important; }
+  .eco .tnode.ok::after { opacity: .7; transform: scale(1.05); }
+  .eco #prestige.ok { box-shadow: 0 0 18px rgba(255,120,210,.3); }
 </style>
 </head>
 <body>
@@ -265,6 +272,7 @@
       <div class="row"><span>Notación de números</span><button class="opt" data-k="sci">Sufijos</button></div>
       <div class="row"><span>Efectos visuales</span><button class="opt" data-k="lowfx">Altos</button></div>
       <div class="row"><span>Números flotantes al tocar</span><button class="opt" data-k="nofloat">Sí</button></div>
+      <div class="row"><span>Ahorro de batería</span><button class="opt" data-k="eco">Sí</button></div>
       <h3>Zona peligrosa</h3>
       <button class="card" id="wipe" style="--h:0; border-color: hsl(0 80% 55% / .6)"><div class="ico" data-ic="borrar"></div><div class="info"><div class="name" style="color:#ff8080">Reiniciar todo</div><div class="sub">Borra absolutamente toda la partida: nutrientes, esporas, árbol, estadísticas y ajustes. No se puede deshacer.</div></div></button>
     </div>
@@ -308,7 +316,7 @@ const UPS = [
 
 // ====== Estado ======
 const fresh = () => ({ n: NEG, tot: NEG, gens: [], ups: { enz: 0, tap: 0, sym: 0 }, spores: NEG, sporesTot: NEG, biome: 0, hueBase: 160, last: Date.now(), allTime: NEG,
-  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false, autoGen: true, autoUp: true, autoPres: false, budget: 0, presThr: 1 }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
+  taps: 0, runStart: Date.now(), tree: {}, cfg: { sci: false, lowfx: false, nofloat: false, eco: true, autoGen: true, autoUp: true, autoPres: false, budget: 0, presThr: 1 }, st: { taps: 0, time: 0, best: NEG, prest: 0, bought: 0, shrooms: 0, start: Date.now(), bestRun: NEG, fastest: null } });
 let S = Object.assign(fresh(), JSON.parse(localStorage.getItem('micelio') || 'null') || {});
 S.st = Object.assign(fresh().st, S.st);
 S.cfg = Object.assign(fresh().cfg, S.cfg);
@@ -383,11 +391,11 @@ const TREE = [
   { id: 'raiz',  n: 'Raíz ancestral',  i: 'raiz', d: 'Producción ×2 por nivel',              c0: 0,    g: L(3),   req: null,   dep: 0 },
   { id: 'toque', n: 'Toque fértil',    i: 'toque', d: 'Toque ×3 por nivel',                    c0: 0,    g: L(2.5), req: 'raiz', dep: 1 },
   { id: 'here',  n: 'Herencia',        i: 'here', d: 'Empiezas cada bioma con nutrientes',    c0: L(2), g: L(3),   req: 'toque', dep: 2 },
-  { id: 'sueno', n: 'Sueño profundo',  i: 'sueno', d: '+12 h de progreso offline',             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
+  { id: 'sueno', n: 'Sueño profundo',  i: 'sueno', d: 'Mientras no juegas, el micelio sigue trabajando. De serie recuerda 12 horas de progreso.', lv: ['Recuerda hasta 1 día', 'Recuerda hasta 1 día y medio', 'Recuerda hasta 2 días', 'Recuerda hasta 2 días y medio', 'Recuerda hasta 3 días', 'Recuerda hasta 3 días y medio'],             c0: L(4), g: L(4),   req: 'here', dep: 3, max: 6 },
   { id: 'auto',  n: 'Instinto fúngico', i: 'auto', d: 'El micelio aprende a crecer por su cuenta, sin que tengas que tocar nada.', lv: ['Compra niveles de la red por ti', 'También compra las mejoras', 'Actúa el doble de rápido', 'Te deja decidir cuánto puede gastar', 'Esporula solo al alcanzar tu objetivo', 'Reacciona al instante, sin esperas'], c0: 0, g: L(4), req: 'raiz', dep: 1, max: 6 },
   { id: 'hito',  n: 'Fructificación',  i: 'hito', d: 'Hitos de 25: ×2 → +0.5 por nivel',     c0: L(3), g: L(4),   req: 'raiz', dep: 1 },
   { id: 'veloz', n: 'Esporas veloces', i: 'veloz', d: 'Ganas ×1.5 esporas por nivel',          c0: L(5), g: L(5),   req: 'hito', dep: 2 },
-  { id: 'pared', n: 'Paredes finas',   i: 'pared', d: 'Los niveles de la red suben menos de precio', c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
+  { id: 'pared', n: 'Paredes finas',   i: 'pared', d: 'Paredes celulares más finas: cada nivel de la red se encarece menos al comprarlo. De serie, cada compra sube el precio un 15%.', lv: Array.from({ length: 15 }, (_, i) => `Cada compra sube solo un ${(15 - .6 * (i + 1)).toFixed(1).replace('.', ',')}%`), c0: L(10), g: L(6), req: 'hito', dep: 2, max: 15 },
 ];
 const treeCost = t => t.c0 + T(t.id) * t.g;
 function genRate(k) {
@@ -422,8 +430,8 @@ const pending = () => { const l = (S.tot - 7) / 2; return l < 0 ? NEG : l + T('v
 
 // ====== Canvas: la red de micelio ======
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
-let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
-function resize() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, W * DPR); cv.height = Math.max(1, H * DPR); }
+let W, H, DPR = 2;
+function resize() { DPR = Math.min(devicePixelRatio || 1, S.cfg.eco ? 1.5 : 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, W * DPR); cv.height = Math.max(1, H * DPR); }
 addEventListener('resize', resize); resize();
 
 let waves = [], segs, tips, shrooms, pulses = [], parts = [], ripples = [], floats = [], maxR, cam = 1;
@@ -576,6 +584,8 @@ function buildBg() {
   g.globalCompositeOperation = 'overlay'; g.fillStyle = `hsla(${TINT},95%,55%,.55)`; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'screen'; g.fillStyle = `hsla(${TINT},85%,35%,.16)`; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'source-over';
+  const hb = g.createRadialGradient(W / 2, H * .56, 0, W / 2, H * .56, Math.max(W, H) * .7);
+  hb.addColorStop(0, `hsla(${S.hueBase},60%,25%,.22)`); hb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hb; g.fillRect(0, 0, W, H);
   // viñeta + sombra arriba (legibilidad de la cifra) y abajo (unión con el panel)
   const v = g.createRadialGradient(W / 2, H * .56, Math.min(W, H) * .2, W / 2, H * .56, Math.max(W, H) * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.3)');
   g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -585,7 +595,7 @@ function buildBg() {
 }
 function drawBg(dt) {
   if (!(W > 0 && H > 0)) return;
-  const key = S.biome + ':' + W + ':' + H; if (key !== bgKey) { bgKey = key; buildBg(); }
+  const key = S.biome + ':' + W + ':' + H + ':' + DPR; if (key !== bgKey) { bgKey = key; buildBg(); }
   if (bgC && bgC.width) cx.drawImage(bgC, 0, 0, W, H);
   drawFauna(dt);
   const type = AMBIENT[S.biome % AMBIENT.length], cap = S.cfg.lowfx ? 8 : 30;
@@ -605,7 +615,7 @@ function drawBg(dt) {
     else if (p.t === 'drop') { p.y += dt * (40 + p.ph * 120); cx.strokeStyle = 'rgba(150,210,255,.45)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(p.x, p.y - 5); cx.lineTo(p.x, p.y); cx.stroke(); if (p.y > p.end) p.l = 0; }
     else if (p.t === 'bubble') { p.y -= dt * 22; p.x += Math.sin(p.ph * 2) * dt * 8; cx.strokeStyle = 'rgba(180,230,255,.35)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(p.x, p.y, 2 + p.r * .3, 0, 6.28); cx.stroke(); if (p.y < p.end) p.l = 0; }
     else if (p.t === 'firefly') { p.l -= dt * .2; p.x += Math.cos(p.ph * .9 + p.r) * dt * 14; p.y += Math.sin(p.ph * 1.3) * dt * 10; const a = p.l * (.5 + .5 * Math.sin(p.ph * 4));
-      const gr = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 7); gr.addColorStop(0, `rgba(220,255,140,${a})`); gr.addColorStop(1, 'rgba(220,255,140,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(p.x, p.y, 7, 0, 6.28); cx.fill(); }
+      drawGlow(cx, 75, p.x, p.y, 7, a, 85); }
     else if (p.t === 'dust') { p.l -= dt * .15; p.x += dt * 18; p.y += Math.sin(p.ph) * dt * 4; cx.fillStyle = `rgba(230,180,140,${.35 * p.l})`; cx.beginPath(); cx.arc(p.x, p.y, 1, 0, 6.28); cx.fill(); }
     else if (p.t === 'twinkle') { p.l -= dt * .4; const a = Math.sin(p.l * Math.PI) * .9; cx.fillStyle = `rgba(235,240,255,${a})`; cx.beginPath(); cx.arc(p.x, p.y, 1.2, 0, 6.28); cx.fill();
       cx.strokeStyle = `rgba(235,240,255,${a * .5})`; cx.lineWidth = .6; cx.beginPath(); cx.moveTo(p.x - 4, p.y); cx.lineTo(p.x + 4, p.y); cx.moveTo(p.x, p.y - 4); cx.lineTo(p.x, p.y + 4); cx.stroke(); }
@@ -735,13 +745,28 @@ function draw(now, dt) {
 
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawBg(dt);
-  const bg = cx.createRadialGradient(W / 2, H * .56, 0, W / 2, H * .56, Math.max(W, H) * .7);
-  bg.addColorStop(0, `hsla(${S.hueBase},60%,25%,.22)`); bg.addColorStop(1, 'rgba(0,0,0,0)');
-  cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
-
+  // la red completa vive en su propio lienzo y solo se repinta cuando crece o cambia el zoom
+  if (netC.width !== cv.width || netC.height !== cv.height || segs.length - netLen >= (S.cfg.eco ? 6 : 2) || (segs.length !== netLen && now - netT > 600)
+      || Math.abs(cam - netCam) / cam > .012 || netKey !== S.hueBase + ':' + S.cfg.lowfx) renderNet(now);
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.drawImage(netC, 0, 0);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.save(); cx.translate(W / 2, H * .56); cx.scale(cam, cam);
+  cx.lineCap = 'round';
+  // segmentos recién nacidos brillan
+  for (let i = Math.max(0, segs.length - 120); i < segs.length; i++) {
+    const s = segs[i], age = (now - s.b) / 700; if (age > 1 || age < 0) continue;
+    cx.strokeStyle = `hsla(${gHue(s.t)},100%,85%,${1 - age})`; cx.lineWidth = 2.2;
+    cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); cx.stroke();
+  }
+  drawDynamic(now, dt);
+}
+const netC = document.createElement('canvas'), nx = netC.getContext('2d');
+let netLen = -1, netCam = 0, netKey = '', netT = 0;
+function renderNet(now) {
+  netC.width = cv.width; netC.height = cv.height; netLen = segs.length; netCam = cam; netKey = S.hueBase + ':' + S.cfg.lowfx; netT = now;
+  const cx = nx; // mismo código de dibujo, sobre el lienzo de la red
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.translate(W / 2, H * .56); cx.scale(cam, cam);
   cx.lineCap = 'round'; cx.globalCompositeOperation = 'lighter';
-  // agrupar por tier
   const groups = {};
   // agrupadas por nivel y por grosor: las hifas viejas (cerca del núcleo) son cordones gruesos
   for (const s of segs) (groups[s.t + '_' + (s.d < 6 ? 0 : s.d < 18 ? 1 : 2)] ||= []).push(s);
@@ -752,30 +777,32 @@ function draw(now, dt) {
     cx.strokeStyle = `hsla(${h},100%,${b == 0 ? 76 : 66}%,${b == 0 ? .85 : .7})`; cx.lineWidth = 1.1 * wf; cx.stroke();
     if (b == 0) { cx.strokeStyle = `hsla(${h},100%,92%,.35)`; cx.lineWidth = .5; cx.stroke(); } // brillo interior del cordón
   }
-  // segmentos recién nacidos brillan
-  for (let i = Math.max(0, segs.length - 120); i < segs.length; i++) {
-    const s = segs[i], age = (now - s.b) / 700; if (age > 1) continue;
-    cx.strokeStyle = `hsla(${gHue(s.t)},100%,85%,${1 - age})`; cx.lineWidth = 2.2;
-    cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); cx.stroke();
-  }
   // puntas
   for (const t of tips) { cx.fillStyle = `hsla(${gHue(t.t)},100%,80%,.9)`; cx.beginPath(); cx.arc(t.x, t.y, 1.6, 0, 6.28); cx.fill(); }
+}
+// halos de luz pre-renderizados (crear degradados en cada fotograma es muy caro)
+const glowCache = new Map();
+function glow(h, l = 92) {
+  const k = (h | 0) + ':' + l; let c = glowCache.get(k); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, `hsla(${h},100%,${l}%,1)`); gr.addColorStop(.35, `hsla(${h},100%,${Math.max(55, l - 20)}%,.45)`); gr.addColorStop(1, `hsla(${h},100%,55%,0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowCache.set(k, c); return c;
+}
+function drawGlow(g, h, x, y, r, a = 1, l) { g.globalAlpha = a; g.drawImage(glow(h, l), x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+function drawDynamic(now, dt) {
+  cx.globalCompositeOperation = 'lighter';
   // pulsos de nutrientes viajando al centro
   for (let j = pulses.length - 1; j >= 0; j--) {
     const p = pulses[j]; p.f += dt * (p.big ? 14 : 8);
     while (p.f >= 1 && p.i >= 0) { p.f -= 1; p.i = segs[p.i].p; }
     if (p.i < 0 || !segs[p.i]) { pulses.splice(j, 1); continue; }
     const s = segs[p.i], x = s.x2 + (s.x1 - s.x2) * p.f, y = s.y2 + (s.y1 - s.y2) * p.f, rr = p.big ? 5 : 3;
-    const g = cx.createRadialGradient(x, y, 0, x, y, rr * 2.5);
-    g.addColorStop(0, `hsla(${p.h},100%,92%,1)`); g.addColorStop(1, `hsla(${p.h},100%,60%,0)`);
-    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, rr * 2.5, 0, 6.28); cx.fill();
+    drawGlow(cx, p.h, x, y, rr * 2.5);
   }
   if (pulses.length > 160) pulses.splice(0, pulses.length - 160);
   // núcleo
   const pr = 10 + Math.sin(now / 400) * 2;
-  const cg = cx.createRadialGradient(0, 0, 0, 0, 0, pr * 3);
-  cg.addColorStop(0, `hsla(${S.hueBase},100%,90%,.9)`); cg.addColorStop(1, `hsla(${S.hueBase},100%,50%,0)`);
-  cx.fillStyle = cg; cx.beginPath(); cx.arc(0, 0, pr * 3, 0, 6.28); cx.fill();
+  drawGlow(cx, S.hueBase, 0, 0, pr * 3, .9, 90);
   // ondas de compra: anillos de luz que salen del núcleo
   for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.r += dt * 260 / cam; w.a -= dt * 1.1; if (w.a <= 0) { waves.splice(i, 1); continue; }
     cx.strokeStyle = `hsla(${w.h},100%,72%,${w.a * .8})`; cx.lineWidth = 3 * w.a / cam; cx.beginPath(); cx.arc(0, 0, w.r, 0, 6.28); cx.stroke();
@@ -786,10 +813,16 @@ function draw(now, dt) {
     m.s = Math.max(0, Math.min(1, (now - m.b) / 900)); if (!m.s) continue; const e = 1 - (1 - m.s) ** 3, z = m.z * e / Math.max(.6, cam ** .5) * 2.1;
     const sw = Math.sin(now / 900 + m.ph) * .08;
     cx.save(); cx.translate(m.x, m.y); cx.rotate(sw);
-    const gl = cx.createRadialGradient(0, -z, 0, 0, -z, z * 2.4);
-    gl.addColorStop(0, `hsla(${m.h},100%,70%,.35)`); gl.addColorStop(1, `hsla(${m.h},100%,60%,0)`);
-    cx.fillStyle = gl; cx.beginPath(); cx.arc(0, -z, z * 2.4, 0, 6.28); cx.fill();
-    drawShroom(cx, m, z);
+    if (m.s < 1) { drawGlow(cx, m.h, 0, -z, z * 2.4, .35, 70); drawShroom(cx, m, z); }
+    else {
+      const k = DPR * cam; // la seta ya crecida se pinta una vez en su propia imagen
+      if (!m.c || Math.abs(m.cz - z) / z > .06 || m.ck !== k) {
+        const sz = Math.ceil(z * 5), c = m.c || document.createElement('canvas'); c.width = c.height = Math.max(2, Math.ceil(sz * k)); const g = c.getContext('2d');
+        g.setTransform(k, 0, 0, k, 0, 0); g.translate(sz / 2, sz * .7); g.globalCompositeOperation = 'lighter'; drawGlow(g, m.h, 0, -z, z * 2.4, .35, 70); g.globalCompositeOperation = 'source-over'; drawShroom(g, m, z);
+        m.c = c; m.cz = z; m.ck = k; m.csz = sz;
+      }
+      cx.drawImage(m.c, -m.csz / 2, -m.csz * .7, m.csz, m.csz);
+    }
     cx.restore();
   }
   cx.restore();
@@ -867,7 +900,15 @@ function treeUI() {
   d.querySelector('.name').innerHTML = (locked ? ic('lock', 's') : '') + t.n;
   d.querySelector('.sub').textContent = t.d;
   const ol = d.querySelector('.lvls'); ol.hidden = !t.lv;
-  if (t.lv) ol.innerHTML = t.lv.map((x, i) => `<li class="${i < lv ? 'got' : i === lv ? 'next' : ''}"><b>${i + 1}</b><span>${x}</span>${i === lv && !locked ? '<em>siguiente</em>' : ''}</li>`).join('');
+  if (t.lv) { // listas largas: se muestra una ventana alrededor del nivel actual
+    const row = i => `<li class="${i < lv ? 'got' : i === lv ? 'next' : ''}"><b>${i + 1}</b><span>${t.lv[i]}</span>${i === lv && !locked ? '<em>siguiente</em>' : ''}</li>`;
+    const n = t.lv.length; let a = 0, z = n;
+    if (n > 7) { a = Math.max(0, Math.min(lv - 1, n - 5)); z = a + 5; }
+    let h = a > 0 ? `<li class="got more"><b>✓</b><span>${a} ${a === 1 ? 'nivel completado' : 'niveles completados'}</span></li>` : '';
+    for (let i = a; i < z; i++) h += row(i);
+    if (z < n) h += (z < n - 1 ? '<li class="more"><b>⋯</b><span></span></li>' : '') + row(n - 1);
+    ol.innerHTML = h;
+  }
   d.querySelector('.lvl').textContent = locked ? `Requiere ${TREE.find(x => x.id === t.req).n}` : `Nivel ${lv}${t.max ? ' de ' + t.max : ''}`;
   const btn = $('tbuy'); btn.disabled = !ok;
   btn.innerHTML = maxed ? 'Completo' : locked ? ic('lock', 's') + 'Bloqueado' : `<span>${lv ? 'Mejorar' : 'Aprender'}</span><small>${ic('spora', 's')}${fmt(c)}</small>`;
@@ -888,9 +929,10 @@ function statsUI() {
   ];
   $('stats').innerHTML = rows.map(([a, b]) => `<div class="row"><span>${a}</span><span>${b}</span></div>`).join('');
 }
-const OPT = { sci: ['Sufijos', 'Científica'], lowfx: ['Altos', 'Bajos'], nofloat: ['Sí', 'No'] };
+const OPT = { sci: ['Sufijos', 'Científica'], lowfx: ['Altos', 'Bajos'], nofloat: ['Sí', 'No'], eco: ['No', 'Sí'] };
 function cfgUI() { document.querySelectorAll('.opt').forEach(b => b.textContent = OPT[b.dataset.k][+S.cfg[b.dataset.k]]); }
-document.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.cfg[b.dataset.k] = !S.cfg[b.dataset.k]; cfgUI(); save(); });
+document.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.cfg[b.dataset.k] = !S.cfg[b.dataset.k]; cfgUI(); save(); if (b.dataset.k === 'eco') { document.body.classList.toggle('eco', S.cfg.eco); resize(); } });
+document.body.classList.toggle('eco', S.cfg.eco);
 cfgUI();
 // ====== Compra automática (se desbloquea con Instinto fúngico) ======
 const autoBtn = (id, key, lv) => $(id).onclick = () => {
@@ -1036,7 +1078,12 @@ function ui() {
 
 // ====== Bucle ======
 let last = performance.now(), uiAcc = 0, saveAcc = 0;
+let lastTouch = performance.now();
+addEventListener('pointerdown', () => { lastTouch = performance.now(); }, { capture: true, passive: true });
 function loop(now) {
+  // Ahorro de batería: 30 fps, y 12 fps si no tocas la pantalla en 20 s
+  if (S.cfg.eco) { const idle = now - lastTouch > 20000, minMs = idle ? 1000 / 12 : 1000 / 30;
+    if (now - last < minMs - 4) { requestAnimationFrame(loop); return; } }
   const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;
   if (Number.isNaN(S.n)) S.n = NEG; if (Number.isNaN(S.tot)) S.tot = NEG;
   const r = totalRate(); if (r > NEG) { const g = r + L(dt); S.n = ladd(S.n, g); S.tot = ladd(S.tot, g); }
@@ -1045,7 +1092,7 @@ function loop(now) {
   requestAnimationFrame(loop); // primero, para que un error nunca congele el juego
   if (cv.clientWidth !== W || cv.clientHeight !== H) resize(); // iOS puede cambiar el tamaño al abrir la app
   try { draw(now, dt); } catch (e) { console.error(e); }
-  if ((uiAcc += dt) > .1) { uiAcc = 0; try { ui(); } catch (e) { console.error(e); } }
+  if ((uiAcc += dt) > (S.cfg.eco ? .25 : .1)) { uiAcc = 0; try { ui(); } catch (e) { console.error(e); } }
   if ((saveAcc += dt) > 5) { saveAcc = 0; save(); }
 }
 // regenerar la red al cargar según lo que ya tienes
